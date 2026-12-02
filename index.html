@@ -1,0 +1,2067 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>かがみんタイピング対決</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        color-scheme: light dark;
+        --bg: #edf0f7;
+        --bg-soft: #ffffff;
+        --panel: #ffffff;
+        --ink: #232946;
+        --ink-soft: #5a6076;
+        --line: #d5dae8;
+        --accent: #e4572e;
+        --accent-ink: #ffffff;
+        --you: #1f7a5c;
+        --you-soft: #dff3ea;
+        --kag: #6d5ba8;
+        --kag-soft: #e9e4f8;
+        --gold: #d99a16;
+        --danger: #d33a2c;
+        --ok: #1f7a5c;
+        --desk: #b07a4a;
+        --desk-dark: #8f5f36;
+        --shadow: 0 10px 30px rgba(35, 41, 70, .12);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161824;
+          --bg-soft: #1e2133;
+          --panel: #22263c;
+          --ink: #eceef7;
+          --ink-soft: #a6abc2;
+          --line: #3a3f5c;
+          --accent: #ff7a4d;
+          --you: #4cc79a;
+          --you-soft: #1d3a31;
+          --kag: #b3a3e8;
+          --kag-soft: #332c52;
+          --gold: #f0b93e;
+          --danger: #ff6f61;
+          --ok: #4cc79a;
+          --desk: #7d5636;
+          --desk-dark: #64432a;
+          --shadow: 0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+      /* ---------- screens ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; }
+
+      /* ---------- standby ---------- */
+      .title-block { text-align: center; margin: 10px 0 4px; }
+      .title-block h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 800; margin: 0; letter-spacing: .02em; }
+      .title-block h1 .vs { color: var(--accent); }
+      .title-sub { color: var(--ink-soft); font-weight: 500; margin: 8px 0 0; font-size: 15px; }
+      .standby-stage { display: flex; justify-content: center; margin: 6px 0 2px; }
+      .rules {
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 18px; box-shadow: var(--shadow); margin: 14px 0 20px;
+      }
+      .rules h2 { font-size: 15px; margin: 0 0 8px; font-weight: 800; }
+      .rules ul { margin: 0; padding-left: 1.2em; color: var(--ink-soft); font-size: 14px; line-height: 1.75; font-weight: 500; }
+      .rules b { color: var(--ink); }
+
+      .setting { margin: 0 0 20px; }
+      .setting > h2 { font-size: 15px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: baseline; gap: 8px; }
+      .setting > h2 .note { font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+      .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+      @media (max-width: 560px) { .level-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; } }
+      .level-btn {
+        border: 2px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 12px; padding: 10px 4px 8px; cursor: pointer; font-family: inherit;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px;
+      }
+      .level-btn .lv { font-size: 20px; font-weight: 800; line-height: 1; }
+      .level-btn .lv small { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+      .level-btn .spd { font-size: 11px; color: var(--ink-soft); font-weight: 700; }
+      .level-btn:hover { border-color: var(--kag); }
+      .level-btn.selected { border-color: var(--kag); background: var(--kag-soft); }
+      .level-btn.selected .lv small { color: var(--kag); }
+      .level-desc {
+        margin-top: 10px; background: var(--kag-soft); border-radius: 10px; padding: 10px 14px;
+        font-size: 14px; font-weight: 700; min-height: 44px; display: flex; align-items: center;
+      }
+      .points-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .point-chip {
+        border: 2px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px;
+        padding: 8px 18px; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer; min-height: 44px;
+      }
+      .point-chip.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+      .points-custom { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+      .points-custom input {
+        width: 72px; font-family: inherit; font-size: 16px; font-weight: 800; text-align: center;
+        border: 2px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); padding: 6px 4px;
+      }
+      .start-btn {
+        width: 100%; border: none; border-radius: 14px; background: var(--accent); color: var(--accent-ink);
+        font-family: inherit; font-size: 20px; font-weight: 800; padding: 16px; cursor: pointer;
+        box-shadow: var(--shadow); letter-spacing: .04em;
+      }
+      .start-btn:active { transform: translateY(1px); }
+      .start-btn:focus-visible, .level-btn:focus-visible, .point-chip:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+      /* ---------- kagamin stage ---------- */
+      .stage {
+        position: relative; background: #fff; border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+      }
+      .kag-frame { position: relative; max-width: 470px; margin: 0 auto; }
+      /* 結果画面：演出（吹き出し・効果文字・キラキラ）が描き込み済みの
+         正方形画像（1600×1600）をクロップせず全体表示する。
+         吹き出しと「がーん」が見切れないよう、フレームは正方形のまま */
+      .stage-result { max-width: 560px; margin-inline: auto; }
+      .stage-result .kag-frame { max-width: 560px; width: 100%; }
+      .stage-result .kag-img { width: 100%; height: auto; object-fit: contain; }
+      .kag-img { display: none; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+      .kag-img.active { display: block; }
+      .bubble {
+        position: absolute; top: 14px; right: 14px; max-width: 46%;
+        background: var(--bg-soft); border: 2px solid var(--ink); color: var(--ink);
+        border-radius: 14px; padding: 8px 12px; font-weight: 800; font-size: 17px;
+        opacity: 0; transform: scale(.8) rotate(2deg); pointer-events: none;
+        transition: opacity .12s, transform .12s; z-index: 3; text-align: center;
+      }
+      .bubble::after {
+        content: ""; position: absolute; left: -8px; bottom: 14px; width: 14px; height: 14px;
+        background: inherit; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+        transform: rotate(45deg);
+      }
+      .bubble.show { opacity: 1; transform: scale(1) rotate(-1deg); }
+      .bubble.lose { border-color: var(--danger); color: var(--danger); }
+      .bubble.win { border-color: var(--gold); color: var(--gold); }
+      @media (max-width: 560px) { .bubble { font-size: 15px; top: 8px; right: 8px; } }
+
+      /* 結果画面の吹き出し・「がーん」・キラキラは画像側に描き込み済みのため、
+         HTMLオーバーレイは置かない（二重表示防止）。対決中の .bubble は別途使う */
+
+      /* reaction motion (applied to the image frame) */
+      .stage.react-lose .kag-frame { animation: shake .09s 6 alternate; }
+      .stage.react-win .kag-frame { animation: nod .18s 3 alternate; }
+      @keyframes shake { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+      @keyframes nod { from { transform: translateY(0); } to { transform: translateY(3px); } }
+      .stage.stalled .kag-frame { animation: shake .09s 5 alternate; }
+      @media (prefers-reduced-motion: reduce) {
+        .stage.react-lose .kag-frame, .stage.react-win .kag-frame, .stage.stalled .kag-frame { animation: none; }
+      }
+
+      /* ---------- battle ---------- */
+      .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; margin-bottom: 12px; }
+      .score-card { border-radius: var(--radius); padding: 10px 14px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
+      .score-card.you { border-top: 5px solid var(--you); }
+      .score-card.kag { border-top: 5px solid var(--kag); text-align: right; }
+      .score-card .who { font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+      .score-card .pts { font-size: 34px; font-weight: 800; line-height: 1.05; }
+      .score-card.you .pts { color: var(--you); }
+      .score-card.kag .pts { color: var(--kag); }
+      .score-card .dots { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+      .score-card.kag .dots { justify-content: flex-end; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); }
+      .dot.on-you { background: var(--you); border-color: var(--you); }
+      .dot.on-kag { background: var(--kag); border-color: var(--kag); }
+      .vs-badge { align-self: center; font-weight: 800; font-size: 15px; color: var(--ink-soft); text-align: center; }
+      .vs-badge .round-no { display: block; font-size: 12px; margin-top: 2px; }
+      @media (max-width: 480px) { .score-card .pts { font-size: 28px; } .dot { width: 8px; height: 8px; } }
+
+      .sentence-card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 18px 18px 14px; margin-top: 12px;
+      }
+      .sentence-jp { font-size: clamp(20px, 4.6vw, 27px); font-weight: 800; text-align: center; margin: 0 0 4px; line-height: 2.0; }
+      .sentence-jp rt { font-size: .4em; font-weight: 700; color: var(--ink-soft); letter-spacing: .04em; }
+      .sentence-jp .seg.done { color: var(--you); }
+      .sentence-jp .seg.done rt { color: var(--you); opacity: .7; }
+      .sentence-jp .seg.current { border-bottom: 3px solid var(--accent); }
+      .sentence-romaji { text-align: center; font-size: clamp(17px, 4.2vw, 23px); letter-spacing: .06em; margin: 6px 0 14px; min-height: 1.4em; word-break: break-all; }
+      .sentence-romaji .ch { color: var(--ink-soft); border-bottom: 3px solid transparent; padding-bottom: 1px; }
+      .sentence-romaji .ch.done-you { color: var(--you); font-weight: 700; }
+      .sentence-romaji .ch.done-kag { }
+      .sentence-romaji .ch.current { color: var(--ink); border-bottom-color: var(--accent); font-weight: 700; }
+      .tracks { display: grid; gap: 10px; margin-top: 4px; }
+      .track-row { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; }
+      .track-row .tlabel { font-size: 13px; font-weight: 800; }
+      .track-row .tlabel.you { color: var(--you); }
+      .track-row .tlabel.kag { color: var(--kag); }
+      .track { height: 16px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; position: relative; }
+      .track .fill { height: 100%; width: 0%; border-radius: 999px; transition: width .12s linear; }
+      .track .fill.you { background: var(--you); }
+      .track .fill.kag { background: var(--kag); transition: width .32s cubic-bezier(.22, 1, .36, 1); }
+      @media (prefers-reduced-motion: reduce) {
+        .track .fill.kag { transition: none; }
+      }
+      .track .runner { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 13px; transition: left .12s linear; }
+      .kag-typed { font-size: 13px; color: var(--ink-soft); text-align: right; min-height: 1.3em; }
+      .kag-typed .stall { color: var(--danger); font-weight: 800; }
+      .kag-typed .reading { color: var(--kag); font-weight: 700; }
+
+      .type-area { margin-top: 14px; }
+      .type-area .type-label { display: block; font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-bottom: 6px; }
+      /* 表示専用ボックス：入力欄ではないのでフォーカスを持たず、IMEの変換も始まらない。
+         打鍵は document の keydown で受け取り、打った文字をここへ映すだけ */
+      #typeDisplay {
+        width: 100%; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(17px, 4.4vw, 22px);
+        font-weight: 700; letter-spacing: .05em; padding: 14px 16px; border-radius: 12px;
+        border: 3px solid var(--you); background: var(--panel); color: var(--ink);
+        min-height: 1.6em; word-break: break-all; user-select: none;
+      }
+      #typeDisplay.idle { border-color: var(--line); opacity: .55; }
+      #typeDisplay .hint { color: var(--ink-soft); }
+      #typeDisplay .caret {
+        display: inline-block; width: 3px; height: 1em; margin-left: 2px; vertical-align: -0.12em;
+        background: var(--you); animation: caretBlink 1s steps(1) infinite;
+      }
+      #typeDisplay.idle .caret { display: none; }
+      @keyframes caretBlink { 50% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { #typeDisplay .caret { animation: none; } }
+      #typeDisplay.miss { border-color: var(--danger); animation: missShake .15s 2 alternate; }
+      @keyframes missShake { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+      .type-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-soft); font-weight: 700; margin-top: 6px; }
+      .battle-actions { display: flex; gap: 10px; margin-top: 14px; }
+      .ghost-btn {
+        flex: 1; border: 2px solid var(--line); background: var(--panel); color: var(--ink-soft);
+        border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 800; padding: 10px; cursor: pointer; min-height: 44px;
+      }
+      .ghost-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+      .countdown {
+        position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+        background: rgba(20, 22, 38, .45); z-index: 20;
+      }
+      .countdown.show { display: flex; }
+      .countdown .num { font-size: clamp(72px, 20vw, 130px); font-weight: 800; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.4); }
+      .round-banner {
+        text-align: center; font-weight: 800; font-size: 19px; min-height: 30px; margin-top: 10px;
+      }
+      .round-banner.you { color: var(--you); }
+      .round-banner.kag { color: var(--kag); }
+
+      /* ---------- result ---------- */
+      .result-head { text-align: center; margin: 16px 0 6px; }
+      .result-head .verdict { font-size: clamp(38px, 9vw, 58px); font-weight: 800; margin: 0; }
+      .result-head .verdict.win { color: var(--you); }
+      .result-head .verdict.lose { color: var(--kag); }
+      .result-head .final-score { font-size: 20px; font-weight: 800; color: var(--ink-soft); margin-top: 6px; }
+      .result-head .comment { font-size: 16px; font-weight: 700; margin-top: 10px; line-height: 1.7; }
+      .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0; }
+      @media (max-width: 560px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+      .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; box-shadow: var(--shadow); }
+      .stat .v { font-size: 24px; font-weight: 800; }
+      .stat .k { font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .result-actions { display: grid; gap: 10px; margin-top: 12px; }
+      /* ---------- result detail ---------- */
+      .detail-btn {
+        width: 100%; border: 2px solid var(--kag); background: var(--panel); color: var(--kag);
+        border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 800;
+        padding: 12px; cursor: pointer; min-height: 48px;
+      }
+      .detail-btn:hover { background: var(--kag-soft); }
+      .detail-panel {
+        margin-top: 12px; background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 16px 6px;
+      }
+      .d-sec { margin-bottom: 18px; }
+      .d-sec h3 { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
+      .d-sec .note { font-size: 12px; color: var(--ink-soft); font-weight: 500; margin: 8px 0 0; line-height: 1.6; }
+      .d-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      @media (max-width: 560px) { .d-stats { grid-template-columns: repeat(2, 1fr); } }
+      .d-stats .stat { box-shadow: none; }
+      .kb { display: grid; gap: 5px; }
+      .kb-row { display: flex; gap: 5px; }
+      .kb-row.off1 { padding: 0 4%; }
+      .kb-row.off2 { padding: 0 8%; }
+      .kb-key {
+        flex: 1 1 0; min-width: 0; text-align: center; padding: 7px 0 6px;
+        border: 1px solid var(--line); border-radius: 7px; background: var(--bg);
+        font-size: 13px; font-weight: 700; color: var(--ink-soft);
+      }
+      /* 苦手キーの色・枠線はJSがミス回数に比例した濃さでインライン指定する（グラデーション） */
+      .kb-legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+      .kb-legend .grad {
+        flex: 1; height: 8px; border-radius: 999px; border: 1px solid var(--line);
+        background: linear-gradient(to right, color-mix(in srgb, var(--danger) 10%, var(--panel)), var(--danger));
+      }
+      .weak-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+      .weak-list li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+      .weak-list .wk {
+        min-width: 34px; text-align: center; padding: 3px 0; border: 1px solid var(--danger);
+        border-radius: 7px; color: var(--danger); font-size: 15px;
+      }
+      .weak-bar { flex: 1; height: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+      .weak-bar i { display: block; height: 100%; background: var(--danger); }
+      .weak-list .wv { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+      .round-rec { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+      .rr-head { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 800; color: var(--ink-soft); align-items: baseline; }
+      .rr-head .rr-no { color: var(--ink); font-size: 14px; }
+      .rr-res.you { color: var(--you); }
+      .rr-res.kag { color: var(--kag); }
+      .rr-head .rr-ok { color: var(--ok); }
+      .rr-jp { font-size: 16px; font-weight: 700; margin-top: 5px; line-height: 1.6; }
+      .rr-ro { font-size: 15px; letter-spacing: .04em; margin-top: 2px; word-break: break-all; line-height: 2.0; }
+      .rr-ro .rest { color: var(--ink-soft); opacity: .5; }
+      .rr-ro .mm {
+        color: var(--danger); font-weight: 700; padding: 0 1px; border-radius: 3px;
+        background: color-mix(in srgb, var(--danger) 14%, transparent);
+        border-bottom: 3px solid var(--danger);
+      }
+      .rr-ro .mm sup { font-size: 10px; font-weight: 800; }
+      .again-btn {
+        border: none; border-radius: 14px; background: var(--accent); color: var(--accent-ink);
+        font-family: inherit; font-size: 18px; font-weight: 800; padding: 15px; cursor: pointer; box-shadow: var(--shadow);
+      }
+
+      /* ---------- footer ---------- */
+      .site-footer {
+        margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
+        text-align: center; font-size: 12px; line-height: 1.8; color: var(--ink-soft); font-weight: 500;
+      }
+      .site-footer p { margin: 0 0 6px; }
+      .site-footer a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+      .site-footer a:hover { color: var(--ink); }
+      .site-footer .visitor-count { margin: 2px 0 8px; }
+      .site-footer .visitor-count img { height: 20px; width: auto; vertical-align: middle; opacity: .9; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ============ 待機画面 ============ -->
+      <section class="screen active" id="screen-standby">
+        <div class="title-block">
+          <h1>かがみん<span class="vs">タイピング</span>対決</h1>
+          <p class="title-sub">かがみんより先に、文を打ち切れる？</p>
+        </div>
+
+        <div class="standby-stage" id="standbyStage"></div>
+
+        <div class="rules">
+          <h2>ルール</h2>
+          <ul>
+            <li>お題の文が表示されたら、<b>ローマ字</b>で入力。表示は漢字（ふりがな付き）、打つのは下に出るローマ字よ。「し＝shi / si」みたいに、よく使う綴りはどれでも通るわよ。<b>入力欄はないから、そのままキーボードで打って</b>。IMEがオンでも変換候補は出ないし、確定操作もいらないわ。全角（ａｂｃ）で届いてもローマ字として判定するわよ。</li>
+            <li>かがみんはたまに打ち間違えて止まる。その隙を逃さないこと。</li>
+            <li><b>先に目標ポイント</b>を取った方の勝ち。</li>
+          </ul>
+        </div>
+
+        <div class="setting">
+          <h2>レベル <span class="note">かがみんの速さが変わるわよ（お題は全種類からランダム）</span></h2>
+          <div class="level-grid" id="levelGrid"></div>
+          <div class="level-desc" id="levelDesc"></div>
+        </div>
+
+        <div class="setting">
+          <h2>目標ポイント <span class="note">先にこの点数を取ったら勝ち</span></h2>
+          <div class="points-row" id="pointsRow">
+            <button type="button" class="point-chip" data-points="5">5点</button>
+            <button type="button" class="point-chip selected" data-points="10">10点</button>
+            <button type="button" class="point-chip" data-points="15">15点</button>
+            <button type="button" class="point-chip" data-points="20">20点</button>
+            <span class="points-custom">自由設定
+              <input type="number" id="pointsCustom" min="1" max="50" placeholder="1〜50" aria-label="目標ポイントを自由設定" />
+              点
+            </span>
+          </div>
+        </div>
+
+        <button type="button" class="start-btn" id="startBtn">対決スタート</button>
+      </section>
+
+      <!-- ============ 対決画面 ============ -->
+      <section class="screen" id="screen-battle">
+        <div class="scoreboard">
+          <div class="score-card you">
+            <div class="who">あなた</div>
+            <div class="pts" id="scoreYou">0</div>
+            <div class="dots" id="dotsYou"></div>
+          </div>
+          <div class="vs-badge">VS<span class="round-no" id="roundNo">ROUND 1</span><span class="round-no" id="levelBadge"></span></div>
+          <div class="score-card kag">
+            <div class="who">かがみん</div>
+            <div class="pts" id="scoreKag">0</div>
+            <div class="dots" id="dotsKag"></div>
+          </div>
+        </div>
+
+        <div class="stage" id="battleStage"></div>
+        <div class="round-banner" id="roundBanner" aria-live="polite"></div>
+
+        <div class="sentence-card">
+          <p class="sentence-jp" id="sentenceJp">―</p>
+          <div class="sentence-romaji mono" id="sentenceRomaji" aria-label="打つローマ字"></div>
+          <div class="tracks">
+            <div class="track-row">
+              <span class="tlabel you">あなた</span>
+              <div class="track"><div class="fill you" id="fillYou"></div></div>
+            </div>
+            <div class="track-row">
+              <span class="tlabel kag">かがみん</span>
+              <div class="track"><div class="fill kag" id="fillKag"></div></div>
+            </div>
+          </div>
+          <div class="kag-typed mono" id="kagTyped"></div>
+          <div class="type-area">
+            <span class="type-label">打った文字はここに出る（入力欄はないから、そのままキーボードで打って）</span>
+            <div id="typeDisplay" class="mono idle" aria-label="あなたが打った文字"><span id="typeDisplayText">カウントダウン後にそのまま打って</span><span class="caret" aria-hidden="true"></span></div>
+            <div class="type-meta">
+              <span id="missInfo">ミス 0</span>
+              <span id="speedInfo"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-actions">
+          <button type="button" class="ghost-btn" id="quitBtn">やめて待機画面に戻る</button>
+        </div>
+      </section>
+
+      <!-- ============ 結果画面 ============ -->
+      <section class="screen" id="screen-result">
+        <div class="result-head">
+          <p class="verdict" id="verdictText">勝ち！</p>
+          <div class="final-score" id="finalScore"></div>
+          <p class="comment" id="resultComment"></p>
+        </div>
+        <div id="resultStage" class="standby-stage"></div>
+        <div class="stats-grid">
+          <div class="stat"><div class="v mono" id="statRounds">0</div><div class="k">ラウンド数</div></div>
+          <div class="stat"><div class="v mono" id="statAcc">―</div><div class="k">あなたの正確率</div></div>
+          <div class="stat"><div class="v mono" id="statKps">―</div><div class="k">あなたの平均打鍵/秒</div></div>
+          <div class="stat"><div class="v mono" id="statLevel">―</div><div class="k">レベル</div></div>
+        </div>
+        <button type="button" class="detail-btn" id="detailBtn" aria-expanded="false" aria-controls="detailPanel">詳細を開く</button>
+        <div class="detail-panel" id="detailPanel" hidden>
+          <div id="detailBody"></div>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="again-btn" id="rematchBtn">もう一戦（同じ設定）</button>
+          <button type="button" class="ghost-btn" id="backBtn">設定を変える（待機画面へ）</button>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>※ 本ページに登場する「かがみん」は、『らき☆すた』の柊かがみをモチーフに個人が制作した非公式のファンキャラクターです。本ページは個人のファンメイド作品であり、原作およびその権利者とは一切関係ありません。</p>
+        <p class="visitor-count"><img src="https://hits.sh/mizukamitaiga.github.io/typing/.svg?style=flat-square&amp;label=Visitors&amp;color=156082" alt="Visitors — このページの訪問者数" loading="lazy" /></p>
+        <p><a href="https://mizukamitaiga.github.io/">← Taiga Mizukami のトップページへ戻る</a></p>
+      </footer>
+    </div>
+
+    <div class="countdown" id="countdown"><div class="num" id="countdownNum">3</div></div>
+
+    <script>
+      "use strict";
+
+      /* ================= かがみん（生成画像） =================
+         画像は assets/ の生成イラストを使う。切り替えは .kag-img の
+         active クラスで行う：
+           standby … 待機（待機画面・対決開始前）
+           typing-a / typing-b … 入力中。交互に切り替えて指が動くように見せる
+           smug … どや顔（かがみんがポイントを取った時）
+           xeyes … 目が×（ユーザーがポイントを取った時）
+           victory … 勝ち誇ったポーズ＋赤い漫画風の効果文字「ドヤッ」＋放射状の集中線・キラキラ描き込み済み（結果画面：かがみんの勝ち）
+           lose … 頭を抱えるポーズ＋漫画風の効果文字「ガーン」＋青い縦線描き込み済み（結果画面：かがみんの負け）
+      ==================================================== */
+      var KAG_IMGS = {
+        standby: "assets/kagamin-standby.webp",
+        "typing-a": "assets/kagamin-typing-a.webp",
+        "typing-b": "assets/kagamin-typing-b.webp",
+        smug: "assets/kagamin-smug.webp",
+        xeyes: "assets/kagamin-xeyes.webp",
+        victory: "assets/kagamin-victory.webp",
+        lose: "assets/kagamin-lose.webp"
+      };
+      var KAG_ALTS = {
+        standby: "ノートPCの前で待機するかがみん",
+        "typing-a": "ノートPCでタイピングするかがみん",
+        "typing-b": "ノートPCでタイピングするかがみん（指の位置違い）",
+        smug: "どや顔のかがみん",
+        xeyes: "目を×にして驚くかがみん",
+        victory: "こぶしを突き上げて勝ち誇るかがみん。赤い漫画風の大きな効果文字「ドヤッ」と放射状の集中線、キラキラ付き",
+        lose: "頭を抱えて驚くかがみん。漫画風の大きな効果文字「ガーン」と青い縦線付き"
+      };
+      /* 先読みして切り替え時のちらつきを防ぐ */
+      Object.keys(KAG_IMGS).forEach(function (k) { var im = new Image(); im.src = KAG_IMGS[k]; });
+
+      function kagStageHTML(poses, activePose, noBubble) {
+        var imgs = poses.map(function (pose) {
+          return '<img class="kag-img' + (pose === activePose ? " active" : "") + '" data-pose="' + pose + '" src="' + KAG_IMGS[pose] + '" alt="' + KAG_ALTS[pose] + '" draggable="false" />';
+        }).join("");
+        return '<div class="kag-frame">' + imgs + '</div>' + (noBubble ? "" : '<div class="bubble" aria-hidden="true"></div>');
+      }
+      function showPose(stageEl, pose) {
+        stageEl.querySelectorAll(".kag-img").forEach(function (img) {
+          img.classList.toggle("active", img.dataset.pose === pose);
+        });
+      }
+      document.getElementById("standbyStage").innerHTML = '<div class="stage" style="box-shadow:none;width:100%">' + kagStageHTML(["standby"], "standby") + '</div>';
+      document.getElementById("battleStage").innerHTML = kagStageHTML(["standby", "typing-a", "typing-b", "smug", "xeyes"], "standby");
+      document.getElementById("resultStage").innerHTML = '<div class="stage stage-result" id="resultStageInner" style="box-shadow:none;width:100%">' + kagStageHTML(["victory", "lose"], "victory", true) + '</div>';
+
+      /* ================= お題文（400種類） =================
+         jp: 読み（ひらがな）。ローマ字判定はこれで行う
+         d:  表示用セグメント [表示文字列, その部分の読み]。
+             表示文字列が読みと違う部分は <ruby> でふりがなを付ける。
+             セグメントの読みを全部つなげると jp と一致する。
+         ro: 読みから自動生成する（エンジン定義後に付与） */
+      var SENTENCES = [
+        /* 短い（Lv1） */
+        { jp: "ねこがすき", tier: 1, d: [["猫", "ねこ"], ["が", "が"], ["好", "す"], ["き", "き"]] },
+        { jp: "あめがふる", tier: 1, d: [["雨", "あめ"], ["が", "が"], ["降", "ふ"], ["る", "る"]] },
+        { jp: "そらをとぶ", tier: 1, d: [["空", "そら"], ["を", "を"], ["飛", "と"], ["ぶ", "ぶ"]] },
+        { jp: "うみへいく", tier: 1, d: [["海", "うみ"], ["へ", "へ"], ["行", "い"], ["く", "く"]] },
+        { jp: "ほしがひかる", tier: 1, d: [["星", "ほし"], ["が", "が"], ["光", "ひか"], ["る", "る"]] },
+        { jp: "さくらがさく", tier: 1, d: [["桜", "さくら"], ["が", "が"], ["咲", "さ"], ["く", "く"]] },
+        { jp: "いぬとあそぶ", tier: 1, d: [["犬", "いぬ"], ["と", "と"], ["遊", "あそ"], ["ぶ", "ぶ"]] },
+        { jp: "ゆきがふる", tier: 1, d: [["雪", "ゆき"], ["が", "が"], ["降", "ふ"], ["る", "る"]] },
+        { jp: "はなをかう", tier: 1, d: [["花", "はな"], ["を", "を"], ["買", "か"], ["う", "う"]] },
+        { jp: "とりがなく", tier: 1, d: [["鳥", "とり"], ["が", "が"], ["鳴", "な"], ["く", "く"]] },
+        /* 短め（Lv2） */
+        { jp: "かぜがふくよ", tier: 2, d: [["風", "かぜ"], ["が", "が"], ["吹", "ふ"], ["く", "く"], ["よ", "よ"]] },
+        { jp: "でんしゃにのる", tier: 2, d: [["電車", "でんしゃ"], ["に", "に"], ["乗", "の"], ["る", "る"]] },
+        { jp: "ほんをよんでる", tier: 2, d: [["本", "ほん"], ["を", "を"], ["読", "よ"], ["んでる", "んでる"]] },
+        { jp: "あさごはんをたべる", tier: 2, d: [["朝", "あさ"], ["ごはん", "ごはん"], ["を", "を"], ["食", "た"], ["べる", "べる"]] },
+        { jp: "ともだちとあそぶ", tier: 2, d: [["友達", "ともだち"], ["と", "と"], ["遊", "あそ"], ["ぶ", "ぶ"]] },
+        { jp: "がっこうへいく", tier: 2, d: [["学校", "がっこう"], ["へ", "へ"], ["行", "い"], ["く", "く"]] },
+        { jp: "こうえんであそぶ", tier: 2, d: [["公園", "こうえん"], ["で", "で"], ["遊", "あそ"], ["ぶ", "ぶ"]] },
+        { jp: "てがみをかいた", tier: 2, d: [["手紙", "てがみ"], ["を", "を"], ["書", "か"], ["いた", "いた"]] },
+        { jp: "おかしをたべた", tier: 2, d: [["お", "お"], ["菓子", "かし"], ["を", "を"], ["食", "た"], ["べた", "べた"]] },
+        { jp: "じてんしゃにのる", tier: 2, d: [["自転車", "じてんしゃ"], ["に", "に"], ["乗", "の"], ["る", "る"]] },
+        /* 中くらい（Lv3） */
+        { jp: "きょうははやおきした", tier: 3, d: [["今日", "きょう"], ["は", "は"], ["早", "はや"], ["起", "お"], ["きした", "きした"]] },
+        { jp: "あたらしいくつをかった", tier: 3, d: [["新", "あたら"], ["しい", "しい"], ["靴", "くつ"], ["を", "を"], ["買", "か"], ["った", "った"]] },
+        { jp: "えきまえでまちあわせ", tier: 3, d: [["駅前", "えきまえ"], ["で", "で"], ["待", "ま"], ["ち", "ち"], ["合", "あ"], ["わせ", "わせ"]] },
+        { jp: "あしたはやまへいく", tier: 3, d: [["明日", "あした"], ["は", "は"], ["山", "やま"], ["へ", "へ"], ["行", "い"], ["く", "く"]] },
+        { jp: "としょかんでほんをよむ", tier: 3, d: [["図書館", "としょかん"], ["で", "で"], ["本", "ほん"], ["を", "を"], ["読", "よ"], ["む", "む"]] },
+        { jp: "かれーらいすをつくる", tier: 3, d: [["カレー", "かれー"], ["ライス", "らいす"], ["を", "を"], ["作", "つく"], ["る", "る"]] },
+        { jp: "ともだちにでんわした", tier: 3, d: [["友達", "ともだち"], ["に", "に"], ["電話", "でんわ"], ["した", "した"]] },
+        { jp: "きのうはあめだった", tier: 3, d: [["昨日", "きのう"], ["は", "は"], ["雨", "あめ"], ["だった", "だった"]] },
+        { jp: "すしをたべにいきたい", tier: 3, d: [["寿司", "すし"], ["を", "を"], ["食", "た"], ["べに", "べに"], ["行", "い"], ["きたい", "きたい"]] },
+        { jp: "ねこがにわであそぶ", tier: 3, d: [["猫", "ねこ"], ["が", "が"], ["庭", "にわ"], ["で", "で"], ["遊", "あそ"], ["ぶ", "ぶ"]] },
+        /* 中くらい（Lv4） */
+        { jp: "りょこうのけいかくをたてる", tier: 4, d: [["旅行", "りょこう"], ["の", "の"], ["計画", "けいかく"], ["を", "を"], ["立", "た"], ["てる", "てる"]] },
+        { jp: "しゅくだいはもうおわった", tier: 4, d: [["宿題", "しゅくだい"], ["は", "は"], ["もう", "もう"], ["終", "お"], ["わった", "わった"]] },
+        { jp: "かれーのにおいがしてきた", tier: 4, d: [["カレー", "かれー"], ["の", "の"], ["匂", "にお"], ["いがしてきた", "いがしてきた"]] },
+        { jp: "やきゅうのしあいをみにいく", tier: 4, d: [["野球", "やきゅう"], ["の", "の"], ["試合", "しあい"], ["を", "を"], ["見", "み"], ["に", "に"], ["行", "い"], ["く", "く"]] },
+        { jp: "でんしゃのなかでほんをよむ", tier: 4, d: [["電車", "でんしゃ"], ["の", "の"], ["中", "なか"], ["で", "で"], ["本", "ほん"], ["を", "を"], ["読", "よ"], ["む", "む"]] },
+        { jp: "あさはこーひーをのむ", tier: 4, d: [["朝", "あさ"], ["は", "は"], ["コーヒー", "こーひー"], ["を", "を"], ["飲", "の"], ["む", "む"]] },
+        { jp: "かいものにいってくる", tier: 4, d: [["買", "か"], ["い", "い"], ["物", "もの"], ["に", "に"], ["行", "い"], ["ってくる", "ってくる"]] },
+        { jp: "せんせいにしつもんする", tier: 4, d: [["先生", "せんせい"], ["に", "に"], ["質問", "しつもん"], ["する", "する"]] },
+        { jp: "うみのちかくにすんでいる", tier: 4, d: [["海", "うみ"], ["の", "の"], ["近", "ちか"], ["くに", "くに"], ["住", "す"], ["んでいる", "んでいる"]] },
+        { jp: "じてんしゃでえきまでいく", tier: 4, d: [["自転車", "じてんしゃ"], ["で", "で"], ["駅", "えき"], ["まで", "まで"], ["行", "い"], ["く", "く"]] },
+        /* 中くらい（Lv5） */
+        { jp: "あしたはてんきになるらしい", tier: 5, d: [["明日", "あした"], ["は", "は"], ["天気", "てんき"], ["になるらしい", "になるらしい"]] },
+        { jp: "でんしゃがおくれてこまった", tier: 5, d: [["電車", "でんしゃ"], ["が", "が"], ["遅", "おく"], ["れて", "れて"], ["困", "こま"], ["った", "った"]] },
+        { jp: "しゃしんをとるのがしゅみです", tier: 5, d: [["写真", "しゃしん"], ["を", "を"], ["撮", "と"], ["るのが", "るのが"], ["趣味", "しゅみ"], ["です", "です"]] },
+        { jp: "まいあさはやくおきるようにしている", tier: 5, d: [["毎朝", "まいあさ"], ["早", "はや"], ["く", "く"], ["起", "お"], ["きるようにしている", "きるようにしている"]] },
+        { jp: "きょうはすこしさむいきがする", tier: 5, d: [["今日", "きょう"], ["は", "は"], ["少", "すこ"], ["し", "し"], ["寒", "さむ"], ["い", "い"], ["気", "き"], ["がする", "がする"]] },
+        { jp: "あたらしいかばんをかいにいく", tier: 5, d: [["新", "あたら"], ["しい", "しい"], ["鞄", "かばん"], ["を", "を"], ["買", "か"], ["いに", "いに"], ["行", "い"], ["く", "く"]] },
+        { jp: "しゅうまつはかぞくとでかける", tier: 5, d: [["週末", "しゅうまつ"], ["は", "は"], ["家族", "かぞく"], ["と", "と"], ["出", "で"], ["かける", "かける"]] },
+        { jp: "にほんごをべんきょうしている", tier: 5, d: [["日本語", "にほんご"], ["を", "を"], ["勉強", "べんきょう"], ["している", "している"]] },
+        { jp: "あめのひはうちでほんをよむ", tier: 5, d: [["雨", "あめ"], ["の", "の"], ["日", "ひ"], ["は", "は"], ["家", "うち"], ["で", "で"], ["本", "ほん"], ["を", "を"], ["読", "よ"], ["む", "む"]] },
+        { jp: "かれはあしがはやいことでゆうめいだ", tier: 5, d: [["彼", "かれ"], ["は", "は"], ["足", "あし"], ["が", "が"], ["速", "はや"], ["いことで", "いことで"], ["有名", "ゆうめい"], ["だ", "だ"]] },
+        /* 長め（Lv6） */
+        { jp: "けんきゅうしつのまどからふじさんがみえる", tier: 6, d: [["研究室", "けんきゅうしつ"], ["の", "の"], ["窓", "まど"], ["から", "から"], ["富士山", "ふじさん"], ["が", "が"], ["見", "み"], ["える", "える"]] },
+        { jp: "あたらしいすまほをかうかどうかまよっている", tier: 6, d: [["新", "あたら"], ["しい", "しい"], ["スマホ", "すまほ"], ["を", "を"], ["買", "か"], ["うかどうか", "うかどうか"], ["迷", "まよ"], ["っている", "っている"]] },
+        { jp: "すーぱーでやさいとにくをかった", tier: 6, d: [["スーパー", "すーぱー"], ["で", "で"], ["野菜", "やさい"], ["と", "と"], ["肉", "にく"], ["を", "を"], ["買", "か"], ["った", "った"]] },
+        { jp: "らいしゅうのすいようびにしけんがある", tier: 6, d: [["来週", "らいしゅう"], ["の", "の"], ["水曜日", "すいようび"], ["に", "に"], ["試験", "しけん"], ["がある", "がある"]] },
+        { jp: "かぜをひいてがっこうをやすんだ", tier: 6, d: [["風邪", "かぜ"], ["を", "を"], ["引", "ひ"], ["いて", "いて"], ["学校", "がっこう"], ["を", "を"], ["休", "やす"], ["んだ", "んだ"]] },
+        { jp: "ともだちのたんじょうびをいわった", tier: 6, d: [["友達", "ともだち"], ["の", "の"], ["誕生日", "たんじょうび"], ["を", "を"], ["祝", "いわ"], ["った", "った"]] },
+        { jp: "あさのれっしゃはとてもこんでいる", tier: 6, d: [["朝", "あさ"], ["の", "の"], ["列車", "れっしゃ"], ["は", "は"], ["とても", "とても"], ["混", "こ"], ["んでいる", "んでいる"]] },
+        { jp: "えいがかんでさいしんさくをみた", tier: 6, d: [["映画館", "えいがかん"], ["で", "で"], ["最新作", "さいしんさく"], ["を", "を"], ["見", "み"], ["た", "た"]] },
+        { jp: "にわのはなにみずをやるのがにっかだ", tier: 6, d: [["庭", "にわ"], ["の", "の"], ["花", "はな"], ["に", "に"], ["水", "みず"], ["をやるのが", "をやるのが"], ["日課", "にっか"], ["だ", "だ"]] },
+        { jp: "てんきよほうではあしたははれるらしい", tier: 6, d: [["天気予報", "てんきよほう"], ["では", "では"], ["明日", "あした"], ["は", "は"], ["晴", "は"], ["れるらしい", "れるらしい"]] },
+        /* 長め（Lv7） */
+        { jp: "やすみのひはほんをよんでのんびりすごしたい", tier: 7, d: [["休", "やす"], ["みの", "みの"], ["日", "ひ"], ["は", "は"], ["本", "ほん"], ["を", "を"], ["読", "よ"], ["んでのんびり", "んでのんびり"], ["過", "す"], ["ごしたい", "ごしたい"]] },
+        { jp: "たいぴんぐのれんしゅうはまいにちつづけることがだいじ", tier: 7, d: [["タイピング", "たいぴんぐ"], ["の", "の"], ["練習", "れんしゅう"], ["は", "は"], ["毎日", "まいにち"], ["続", "つづ"], ["けることが", "けることが"], ["大事", "だいじ"]] },
+        { jp: "こうふえきまえのらーめんやはいつもにぎわっている", tier: 7, d: [["甲府", "こうふ"], ["駅前", "えきまえ"], ["の", "の"], ["ラーメン", "らーめん"], ["屋", "や"], ["はいつも", "はいつも"], ["賑", "にぎ"], ["わっている", "わっている"]] },
+        { jp: "ひるごはんはともだちとがくしょくでたべた", tier: 7, d: [["昼", "ひる"], ["ごはんは", "ごはんは"], ["友達", "ともだち"], ["と", "と"], ["学食", "がくしょく"], ["で", "で"], ["食", "た"], ["べた", "べた"]] },
+        { jp: "けんきゅうのじっけんはよていどおりすすんでいる", tier: 7, d: [["研究", "けんきゅう"], ["の", "の"], ["実験", "じっけん"], ["は", "は"], ["予定", "よてい"], ["通り", "どおり"], ["進", "すす"], ["んでいる", "んでいる"]] },
+        { jp: "あたらしいぱそこんはおもったよりかるかった", tier: 7, d: [["新", "あたら"], ["しい", "しい"], ["パソコン", "ぱそこん"], ["は", "は"], ["思", "おも"], ["ったより", "ったより"], ["軽", "かる"], ["かった", "かった"]] },
+        { jp: "しゅうまつはやまにのぼってしゃしんをとった", tier: 7, d: [["週末", "しゅうまつ"], ["は", "は"], ["山", "やま"], ["に", "に"], ["登", "のぼ"], ["って", "って"], ["写真", "しゃしん"], ["を", "を"], ["撮", "と"], ["った", "った"]] },
+        { jp: "でんしゃのじこでかいしゃにおくれてしまった", tier: 7, d: [["電車", "でんしゃ"], ["の", "の"], ["事故", "じこ"], ["で", "で"], ["会社", "かいしゃ"], ["に", "に"], ["遅", "おく"], ["れてしまった", "れてしまった"]] },
+        { jp: "かれのすぴーちはみんなのこころをうごかした", tier: 7, d: [["彼", "かれ"], ["の", "の"], ["スピーチ", "すぴーち"], ["は", "は"], ["みんなの", "みんなの"], ["心", "こころ"], ["を", "を"], ["動", "うご"], ["かした", "かした"]] },
+        { jp: "あさおきてすぐらんにんぐするのがしゅうかんだ", tier: 7, d: [["朝", "あさ"], ["起", "お"], ["きてすぐ", "きてすぐ"], ["ランニング", "らんにんぐ"], ["するのが", "するのが"], ["習慣", "しゅうかん"], ["だ", "だ"]] },
+        /* 長い（Lv8） */
+        { jp: "しめきりまえになんとかれぽーとをていしゅつした", tier: 8, d: [["締", "し"], ["め", "め"], ["切", "き"], ["り", "り"], ["前", "まえ"], ["になんとか", "になんとか"], ["レポート", "れぽーと"], ["を", "を"], ["提出", "ていしゅつ"], ["した", "した"]] },
+        { jp: "ほっかいどうのふゆはさむいけどたべものがおいしい", tier: 8, d: [["北海道", "ほっかいどう"], ["の", "の"], ["冬", "ふゆ"], ["は", "は"], ["寒", "さむ"], ["いけど", "いけど"], ["食", "た"], ["べ", "べ"], ["物", "もの"], ["が", "が"], ["美味", "おい"], ["しい", "しい"]] },
+        { jp: "らいねんのはるにそつぎょうしてとうきょうではたらく", tier: 8, d: [["来年", "らいねん"], ["の", "の"], ["春", "はる"], ["に", "に"], ["卒業", "そつぎょう"], ["して", "して"], ["東京", "とうきょう"], ["で", "で"], ["働", "はたら"], ["く", "く"]] },
+        { jp: "せんもんがっこうでぷろぐらみんぐをまなんでいる", tier: 8, d: [["専門学校", "せんもんがっこう"], ["で", "で"], ["プログラミング", "ぷろぐらみんぐ"], ["を", "を"], ["学", "まな"], ["んでいる", "んでいる"]] },
+        { jp: "あたらしいじてんしゃでつうきんするのがたのしみだ", tier: 8, d: [["新", "あたら"], ["しい", "しい"], ["自転車", "じてんしゃ"], ["で", "で"], ["通勤", "つうきん"], ["するのが", "するのが"], ["楽", "たの"], ["しみだ", "しみだ"]] },
+        { jp: "かいぎのしりょうはまえのひまでによういしておく", tier: 8, d: [["会議", "かいぎ"], ["の", "の"], ["資料", "しりょう"], ["は", "は"], ["前", "まえ"], ["の", "の"], ["日", "ひ"], ["までに", "までに"], ["用意", "ようい"], ["しておく", "しておく"]] },
+        { jp: "りょこうさきではじめてたべるりょうりがおおかった", tier: 8, d: [["旅行先", "りょこうさき"], ["で", "で"], ["初", "はじ"], ["めて", "めて"], ["食", "た"], ["べる", "べる"], ["料理", "りょうり"], ["が", "が"], ["多", "おお"], ["かった", "かった"]] },
+        { jp: "かれはまいとしふるさとにかえってかぞくとすごす", tier: 8, d: [["彼", "かれ"], ["は", "は"], ["毎年", "まいとし"], ["ふるさとに", "ふるさとに"], ["帰", "かえ"], ["って", "って"], ["家族", "かぞく"], ["と", "と"], ["過", "す"], ["ごす", "ごす"]] },
+        { jp: "としょかんでかりたほんはらいしゅうかえさなければならない", tier: 8, d: [["図書館", "としょかん"], ["で", "で"], ["借", "か"], ["りた", "りた"], ["本", "ほん"], ["は", "は"], ["来週", "らいしゅう"], ["返", "かえ"], ["さなければならない", "さなければならない"]] },
+        { jp: "あめがやんだのでそとにでてさんぽすることにした", tier: 8, d: [["雨", "あめ"], ["が", "が"], ["止", "や"], ["んだので", "んだので"], ["外", "そと"], ["に", "に"], ["出", "で"], ["て", "て"], ["散歩", "さんぽ"], ["することにした", "することにした"]] },
+        /* 長い（Lv9） */
+        { jp: "がっかいのはっぴょうしめきりにまにあうようけいかくてきにすすめる", tier: 9, d: [["学会", "がっかい"], ["の", "の"], ["発表", "はっぴょう"], ["締", "し"], ["め", "め"], ["切", "き"], ["りに", "りに"], ["間", "ま"], ["に", "に"], ["合", "あ"], ["うよう", "うよう"], ["計画的", "けいかくてき"], ["に", "に"], ["進", "すす"], ["める", "める"]] },
+        { jp: "らいねんのしがつからとうきょうではたらくよていだ", tier: 9, d: [["来年", "らいねん"], ["の", "の"], ["四月", "しがつ"], ["から", "から"], ["東京", "とうきょう"], ["で", "で"], ["働", "はたら"], ["く", "く"], ["予定", "よてい"], ["だ", "だ"]] },
+        { jp: "けんきゅうのしんちょくをせんせいにほうこくするひつようがある", tier: 9, d: [["研究", "けんきゅう"], ["の", "の"], ["進捗", "しんちょく"], ["を", "を"], ["先生", "せんせい"], ["に", "に"], ["報告", "ほうこく"], ["する必要", "するひつよう"], ["がある", "がある"]] },
+        { jp: "あたらしいぎじゅつをまなぶためにはじかんとどりょくがひつようだ", tier: 9, d: [["新", "あたら"], ["しい", "しい"], ["技術", "ぎじゅつ"], ["を", "を"], ["学", "まな"], ["ぶためには", "ぶためには"], ["時間", "じかん"], ["と", "と"], ["努力", "どりょく"], ["が", "が"], ["必要", "ひつよう"], ["だ", "だ"]] },
+        { jp: "しゃいんぜんいんがさんかするかいぎはらいしゅうのげつようびだ", tier: 9, d: [["社員全員", "しゃいんぜんいん"], ["が", "が"], ["参加", "さんか"], ["する", "する"], ["会議", "かいぎ"], ["は", "は"], ["来週", "らいしゅう"], ["の", "の"], ["月曜日", "げつようび"], ["だ", "だ"]] },
+        { jp: "りょこうのよていをたてるときはてんきとよさんをかくにんする", tier: 9, d: [["旅行", "りょこう"], ["の", "の"], ["予定", "よてい"], ["を", "を"], ["立", "た"], ["てるときは", "てるときは"], ["天気", "てんき"], ["と", "と"], ["予算", "よさん"], ["を", "を"], ["確認", "かくにん"], ["する", "する"]] },
+        { jp: "かれはどくしょがしゅみでまいにちほんをさんさつよんでいる", tier: 9, d: [["彼", "かれ"], ["は", "は"], ["読書", "どくしょ"], ["が", "が"], ["趣味", "しゅみ"], ["で", "で"], ["毎日", "まいにち"], ["本", "ほん"], ["を", "を"], ["三冊", "さんさつ"], ["読", "よ"], ["んでいる", "んでいる"]] },
+        { jp: "でんしゃのおくれによりかいぎのじかんがへんこうになった", tier: 9, d: [["電車", "でんしゃ"], ["の", "の"], ["遅", "おく"], ["れにより", "れにより"], ["会議", "かいぎ"], ["の", "の"], ["時間", "じかん"], ["が", "が"], ["変更", "へんこう"], ["になった", "になった"]] },
+        { jp: "あたらしいあぷりをかいはつするためにちーむでぎろんした", tier: 9, d: [["新", "あたら"], ["しい", "しい"], ["アプリ", "あぷり"], ["を", "を"], ["開発", "かいはつ"], ["するために", "するために"], ["チーム", "ちーむ"], ["で", "で"], ["議論", "ぎろん"], ["した", "した"]] },
+        { jp: "けんこうのためにはばらんすのとれたしょくじとすいみんがだいじだ", tier: 9, d: [["健康", "けんこう"], ["のためには", "のためには"], ["バランス", "ばらんす"], ["の", "の"], ["取", "と"], ["れた", "れた"], ["食事", "しょくじ"], ["と", "と"], ["睡眠", "すいみん"], ["が", "が"], ["大事", "だいじ"], ["だ", "だ"]] },
+        /* 最長（Lv10） */
+        { jp: "たいぴんぐけんていいっきゅうをもっているひとはそうそういない", tier: 10, d: [["タイピング", "たいぴんぐ"], ["検定", "けんてい"], ["一級", "いっきゅう"], ["を", "を"], ["持", "も"], ["っている", "っている"], ["人", "ひと"], ["はそうそういない", "はそうそういない"]] },
+        { jp: "あさのおきがけにこーひーをいれるのがにっかになっている", tier: 10, d: [["朝", "あさ"], ["の", "の"], ["起", "お"], ["きがけに", "きがけに"], ["コーヒー", "こーひー"], ["を", "を"], ["入", "い"], ["れるのが", "れるのが"], ["日課", "にっか"], ["になっている", "になっている"]] },
+        { jp: "じんこうちのうのしんぽはしゃかいのありかたをかえつつある", tier: 10, d: [["人工知能", "じんこうちのう"], ["の", "の"], ["進歩", "しんぽ"], ["は", "は"], ["社会", "しゃかい"], ["のありかたを", "のありかたを"], ["変", "か"], ["えつつある", "えつつある"]] },
+        { jp: "そつぎょうろんぶんをかきあげるためにまいにちとしょかんにかよった", tier: 10, d: [["卒業論文", "そつぎょうろんぶん"], ["を", "を"], ["書", "か"], ["き", "き"], ["上", "あ"], ["げるために", "げるために"], ["毎日", "まいにち"], ["図書館", "としょかん"], ["に", "に"], ["通", "かよ"], ["った", "った"]] },
+        { jp: "ちきゅうおんだんかたいさくはせかいじゅうのくにがきょうりょくしてすすめるべきだ", tier: 10, d: [["地球温暖化", "ちきゅうおんだんか"], ["対策", "たいさく"], ["は", "は"], ["世界中", "せかいじゅう"], ["の", "の"], ["国", "くに"], ["が", "が"], ["協力", "きょうりょく"], ["して", "して"], ["進", "すす"], ["めるべきだ", "めるべきだ"]] },
+        { jp: "かれはじゅうねんかんつづけたけんきゅうのせいかをろんぶんにまとめた", tier: 10, d: [["彼", "かれ"], ["は", "は"], ["十年間", "じゅうねんかん"], ["続", "つづ"], ["けた", "けた"], ["研究", "けんきゅう"], ["の", "の"], ["成果", "せいか"], ["を", "を"], ["論文", "ろんぶん"], ["にまとめた", "にまとめた"]] },
+        { jp: "あたらしいしすてむのどうにゅうによりぎょうむのこうりつがおおはばにあがった", tier: 10, d: [["新", "あたら"], ["しい", "しい"], ["システム", "しすてむ"], ["の", "の"], ["導入", "どうにゅう"], ["により", "により"], ["業務", "ぎょうむ"], ["の", "の"], ["効率", "こうりつ"], ["が", "が"], ["大幅", "おおはば"], ["に", "に"], ["上", "あ"], ["がった", "がった"]] },
+        { jp: "りょこうのしゃしんをせいりしていたらたのしかったおもいでがよみがえってきた", tier: 10, d: [["旅行", "りょこう"], ["の", "の"], ["写真", "しゃしん"], ["を", "を"], ["整理", "せいり"], ["していたら", "していたら"], ["楽", "たの"], ["しかった", "しかった"], ["思", "おも"], ["い", "い"], ["出", "で"], ["がよみがえってきた", "がよみがえってきた"]] },
+        { jp: "せんせいはがくせいたちにじぶんのあたまでかんがえることのたいせつさをときつづけた", tier: 10, d: [["先生", "せんせい"], ["は", "は"], ["学生", "がくせい"], ["たちに", "たちに"], ["自分", "じぶん"], ["の", "の"], ["頭", "あたま"], ["で", "で"], ["考", "かんが"], ["えることの", "えることの"], ["大切", "たいせつ"], ["さを", "さを"], ["説", "と"], ["き", "き"], ["続", "つづ"], ["けた", "けた"]] },
+        { jp: "まちのとしょかんはしずかでしゅうちゅうしてべんきょうするのによいかんきょうだ", tier: 10, d: [["町", "まち"], ["の", "の"], ["図書館", "としょかん"], ["は", "は"], ["静", "しず"], ["かで", "かで"], ["集中", "しゅうちゅう"], ["して", "して"], ["勉強", "べんきょう"], ["するのに", "するのに"], ["良", "よ"], ["い", "い"], ["環境", "かんきょう"], ["だ", "だ"]] },
+        /* 追加分（101〜300）：一般的な内容。抽選は全件から完全ランダム */
+        { jp: "あさひがのぼる", tier: 1, d: [["朝日", "あさひ"], ["が", "が"], ["昇", "のぼ"], ["る", "る"]] },
+        { jp: "ゆうひがしずむ", tier: 1, d: [["夕日", "ゆうひ"], ["が", "が"], ["沈", "しず"], ["む", "む"]] },
+        { jp: "かぜがやむ", tier: 1, d: [["風", "かぜ"], ["が", "が"], ["止", "や"], ["む", "む"]] },
+        { jp: "あめがやむ", tier: 1, d: [["雨", "あめ"], ["が", "が"], ["止", "や"], ["む", "む"]] },
+        { jp: "ゆきがとける", tier: 1, d: [["雪", "ゆき"], ["が", "が"], ["溶", "と"], ["ける", "ける"]] },
+        { jp: "はるがきた", tier: 1, d: [["春", "はる"], ["が", "が"], ["来", "き"], ["た", "た"]] },
+        { jp: "なつのうみ", tier: 1, d: [["夏", "なつ"], ["の", "の"], ["海", "うみ"]] },
+        { jp: "あきのそら", tier: 1, d: [["秋", "あき"], ["の", "の"], ["空", "そら"]] },
+        { jp: "ふゆのあさ", tier: 1, d: [["冬", "ふゆ"], ["の", "の"], ["朝", "あさ"]] },
+        { jp: "うみがひろい", tier: 1, d: [["海", "うみ"], ["が", "が"], ["広", "ひろ"], ["い", "い"]] },
+        { jp: "やまがたかい", tier: 1, d: [["山", "やま"], ["が", "が"], ["高", "たか"], ["い", "い"]] },
+        { jp: "かわがながい", tier: 1, d: [["川", "かわ"], ["が", "が"], ["長", "なが"], ["い", "い"]] },
+        { jp: "そらがあおい", tier: 1, d: [["空", "そら"], ["が", "が"], ["青", "あお"], ["い", "い"]] },
+        { jp: "くもがしろい", tier: 1, d: [["雲", "くも"], ["が", "が"], ["白", "しろ"], ["い", "い"]] },
+        { jp: "つきがまるい", tier: 1, d: [["月", "つき"], ["が", "が"], ["丸", "まる"], ["い", "い"]] },
+        { jp: "ほしがまたたく", tier: 2, d: [["星", "ほし"], ["が", "が"], ["瞬", "またた"], ["く", "く"]] },
+        { jp: "いぬがほえる", tier: 1, d: [["犬", "いぬ"], ["が", "が"], ["吠", "ほ"], ["える", "える"]] },
+        { jp: "さかながおよぐ", tier: 2, d: [["魚", "さかな"], ["が", "が"], ["泳", "およ"], ["ぐ", "ぐ"]] },
+        { jp: "はながにおう", tier: 1, d: [["花", "はな"], ["が", "が"], ["匂", "にお"], ["う", "う"]] },
+        { jp: "みずがつめたい", tier: 2, d: [["水", "みず"], ["が", "が"], ["冷", "つめ"], ["たい", "たい"]] },
+        { jp: "あさのひかりがまぶしい", tier: 3, d: [["朝", "あさ"], ["の", "の"], ["光", "ひかり"], ["が", "が"], ["眩", "まぶ"], ["しい", "しい"]] },
+        { jp: "ゆうやけがきれいだ", tier: 3, d: [["夕焼", "ゆうや"], ["け", "け"], ["が", "が"], ["綺麗", "きれい"], ["だ", "だ"]] },
+        { jp: "かぜにのってくもがながれる", tier: 4, d: [["風", "かぜ"], ["に", "に"], ["乗", "の"], ["って", "って"], ["雲", "くも"], ["が", "が"], ["流", "なが"], ["れる", "れる"]] },
+        { jp: "あめあがりのにじがきれいだ", tier: 4, d: [["雨", "あめ"], ["上", "あ"], ["がり", "がり"], ["の", "の"], ["虹", "にじ"], ["が", "が"], ["綺麗", "きれい"], ["だ", "だ"]] },
+        { jp: "もりのなかでとりがうたう", tier: 4, d: [["森", "もり"], ["の", "の"], ["中", "なか"], ["で", "で"], ["鳥", "とり"], ["が", "が"], ["歌", "うた"], ["う", "う"]] },
+        { jp: "かわのせせらぎがきこえる", tier: 4, d: [["川", "かわ"], ["の", "の"], ["せせらぎ", "せせらぎ"], ["が", "が"], ["聞", "き"], ["こえる", "こえる"]] },
+        { jp: "はるかぜがやさしくふく", tier: 3, d: [["春風", "はるかぜ"], ["が", "が"], ["優", "やさ"], ["しく", "しく"], ["吹", "ふ"], ["く", "く"]] },
+        { jp: "なつまつりではなびがあがる", tier: 4, d: [["夏", "なつ"], ["祭", "まつ"], ["り", "り"], ["で", "で"], ["花火", "はなび"], ["が", "が"], ["上", "あ"], ["がる", "がる"]] },
+        { jp: "あきのはっぱがいろづく", tier: 4, d: [["秋", "あき"], ["の", "の"], ["葉", "は"], ["っぱ", "っぱ"], ["が", "が"], ["色", "いろ"], ["づく", "づく"]] },
+        { jp: "ふゆのよるはほしがきれいだ", tier: 4, d: [["冬", "ふゆ"], ["の", "の"], ["夜", "よる"], ["は", "は"], ["星", "ほし"], ["が", "が"], ["綺麗", "きれい"], ["だ", "だ"]] },
+        { jp: "あさごはんはたまごやきだ", tier: 3, d: [["朝", "あさ"], ["ごはん", "ごはん"], ["は", "は"], ["卵", "たまご"], ["焼", "や"], ["き", "き"], ["だ", "だ"]] },
+        { jp: "みそしるがあたたかい", tier: 3, d: [["味噌", "みそ"], ["汁", "しる"], ["が", "が"], ["温", "あたた"], ["かい", "かい"]] },
+        { jp: "やきたてのぱんがおいしい", tier: 4, d: [["焼", "や"], ["きたて", "きたて"], ["の", "の"], ["パン", "ぱん"], ["が", "が"], ["美味", "おい"], ["しい", "しい"]] },
+        { jp: "りんごをひとつたべた", tier: 3, d: [["りんご", "りんご"], ["を", "を"], ["一", "ひと"], ["つ", "つ"], ["食", "た"], ["べた", "べた"]] },
+        { jp: "ぶどうのあじがあまい", tier: 3, d: [["葡萄", "ぶどう"], ["の", "の"], ["味", "あじ"], ["が", "が"], ["甘", "あま"], ["い", "い"]] },
+        { jp: "かれーはすこしからい", tier: 3, d: [["カレー", "かれー"], ["は", "は"], ["少", "すこ"], ["し", "し"], ["辛", "から"], ["い", "い"]] },
+        { jp: "すしはにほんのりょうりだ", tier: 4, d: [["寿司", "すし"], ["は", "は"], ["日本", "にほん"], ["の", "の"], ["料理", "りょうり"], ["だ", "だ"]] },
+        { jp: "らーめんをすするおとがする", tier: 4, d: [["ラーメン", "らーめん"], ["を", "を"], ["すする", "すする"], ["音", "おと"], ["が", "が"], ["する", "する"]] },
+        { jp: "おちゃをいっぷくのむ", tier: 3, d: [["お", "お"], ["茶", "ちゃ"], ["を", "を"], ["一服", "いっぷく"], ["飲", "の"], ["む", "む"]] },
+        { jp: "こーひーにさとうをいれる", tier: 4, d: [["コーヒー", "こーひー"], ["に", "に"], ["砂糖", "さとう"], ["を", "を"], ["入", "い"], ["れる", "れる"]] },
+        { jp: "まいにちはやくおきる", tier: 3, d: [["毎日", "まいにち"], ["早", "はや"], ["く", "く"], ["起", "お"], ["きる", "きる"]] },
+        { jp: "がっこうでともだちにあう", tier: 4, d: [["学校", "がっこう"], ["で", "で"], ["友達", "ともだち"], ["に", "に"], ["会", "あ"], ["う", "う"]] },
+        { jp: "しゅくだいをわすれた", tier: 3, d: [["宿題", "しゅくだい"], ["を", "を"], ["忘", "わす"], ["れた", "れた"]] },
+        { jp: "へやをそうじする", tier: 3, d: [["部屋", "へや"], ["を", "を"], ["掃除", "そうじ"], ["する", "する"]] },
+        { jp: "せんたくものをほす", tier: 3, d: [["洗濯", "せんたく"], ["物", "もの"], ["を", "を"], ["干", "ほ"], ["す", "す"]] },
+        { jp: "かいものにでかける", tier: 3, d: [["買い物", "かいもの"], ["に", "に"], ["出", "で"], ["かける", "かける"]] },
+        { jp: "でんしゃがまんいんだ", tier: 3, d: [["電車", "でんしゃ"], ["が", "が"], ["満員", "まんいん"], ["だ", "だ"]] },
+        { jp: "じてんしゃのたいやがぱんくした", tier: 5, d: [["自転車", "じてんしゃ"], ["の", "の"], ["タイヤ", "たいや"], ["が", "が"], ["パンク", "ぱんく"], ["した", "した"]] },
+        { jp: "かさをわすれてぬれた", tier: 3, d: [["傘", "かさ"], ["を", "を"], ["忘", "わす"], ["れて", "れて"], ["濡", "ぬ"], ["れた", "れた"]] },
+        { jp: "てがみがとどいた", tier: 3, d: [["手紙", "てがみ"], ["が", "が"], ["届", "とど"], ["いた", "いた"]] },
+        { jp: "ともだちからでんわがきた", tier: 4, d: [["友達", "ともだち"], ["から", "から"], ["電話", "でんわ"], ["が", "が"], ["来", "き"], ["た", "た"]] },
+        { jp: "えいがをみにいった", tier: 3, d: [["映画", "えいが"], ["を", "を"], ["見", "み"], ["に", "に"], ["行", "い"], ["った", "った"]] },
+        { jp: "おんがくをききながらあるく", tier: 4, d: [["音楽", "おんがく"], ["を", "を"], ["聞", "き"], ["きながら", "きながら"], ["歩", "ある"], ["く", "く"]] },
+        { jp: "ほんやでしんかんをかった", tier: 4, d: [["本屋", "ほんや"], ["で", "で"], ["新刊", "しんかん"], ["を", "を"], ["買", "か"], ["った", "った"]] },
+        { jp: "としょかんはしずかだ", tier: 3, d: [["図書館", "としょかん"], ["は", "は"], ["静", "しず"], ["か", "か"], ["だ", "だ"]] },
+        { jp: "こうえんにべんちがある", tier: 3, d: [["公園", "こうえん"], ["に", "に"], ["ベンチ", "べんち"], ["が", "が"], ["ある", "ある"]] },
+        { jp: "いぬのさんぽにいく", tier: 3, d: [["犬", "いぬ"], ["の", "の"], ["散歩", "さんぽ"], ["に", "に"], ["行", "い"], ["く", "く"]] },
+        { jp: "ねこがひるねをしている", tier: 4, d: [["猫", "ねこ"], ["が", "が"], ["昼寝", "ひるね"], ["を", "を"], ["している", "している"]] },
+        { jp: "こどもたちがわらっている", tier: 4, d: [["子供", "こども"], ["たち", "たち"], ["が", "が"], ["笑", "わら"], ["っている", "っている"]] },
+        { jp: "おとなもこどももたのしんだ", tier: 4, d: [["大人", "おとな"], ["も", "も"], ["子供", "こども"], ["も", "も"], ["楽", "たの"], ["しんだ", "しんだ"]] },
+        { jp: "さくらがまんかいだ", tier: 3, d: [["桜", "さくら"], ["が", "が"], ["満開", "まんかい"], ["だ", "だ"]] },
+        { jp: "もみじがあかくそまる", tier: 3, d: [["紅葉", "もみじ"], ["が", "が"], ["赤", "あか"], ["く", "く"], ["染", "そ"], ["まる", "まる"]] },
+        { jp: "うめのはながさいた", tier: 3, d: [["梅", "うめ"], ["の", "の"], ["花", "はな"], ["が", "が"], ["咲", "さ"], ["いた", "いた"]] },
+        { jp: "ひまわりがたいようにむく", tier: 4, d: [["向日葵", "ひまわり"], ["が", "が"], ["太陽", "たいよう"], ["に", "に"], ["向", "む"], ["く", "く"]] },
+        { jp: "あじさいがあめにぬれる", tier: 4, d: [["紫陽花", "あじさい"], ["が", "が"], ["雨", "あめ"], ["に", "に"], ["濡", "ぬ"], ["れる", "れる"]] },
+        { jp: "かえでのはがちる", tier: 3, d: [["楓", "かえで"], ["の", "の"], ["葉", "は"], ["が", "が"], ["散", "ち"], ["る", "る"]] },
+        { jp: "まつのははみどりだ", tier: 3, d: [["松", "まつ"], ["の", "の"], ["葉", "は"], ["は", "は"], ["緑", "みどり"], ["だ", "だ"]] },
+        { jp: "たけのこがでてきた", tier: 3, d: [["筍", "たけのこ"], ["が", "が"], ["出", "で"], ["てきた", "てきた"]] },
+        { jp: "かぜでこいのぼりがおよぐ", tier: 4, d: [["風", "かぜ"], ["で", "で"], ["鯉", "こい"], ["のぼり", "のぼり"], ["が", "が"], ["泳", "およ"], ["ぐ", "ぐ"]] },
+        { jp: "ゆきだるまをつくった", tier: 3, d: [["雪", "ゆき"], ["だるま", "だるま"], ["を", "を"], ["作", "つく"], ["った", "った"]] },
+        { jp: "かみなりがなった", tier: 3, d: [["雷", "かみなり"], ["が", "が"], ["鳴", "な"], ["った", "った"]] },
+        { jp: "たいふうがちかづく", tier: 3, d: [["台風", "たいふう"], ["が", "が"], ["近", "ちか"], ["づく", "づく"]] },
+        { jp: "じしんでいえがゆれた", tier: 3, d: [["地震", "じしん"], ["で", "で"], ["家", "いえ"], ["が", "が"], ["揺", "ゆ"], ["れた", "れた"]] },
+        { jp: "かわのみずがふえた", tier: 3, d: [["川", "かわ"], ["の", "の"], ["水", "みず"], ["が", "が"], ["増", "ふ"], ["えた", "えた"]] },
+        { jp: "うみのなみがたかい", tier: 3, d: [["海", "うみ"], ["の", "の"], ["波", "なみ"], ["が", "が"], ["高", "たか"], ["い", "い"]] },
+        { jp: "やまのちょうじょうにたつ", tier: 4, d: [["山", "やま"], ["の", "の"], ["頂上", "ちょうじょう"], ["に", "に"], ["立", "た"], ["つ", "つ"]] },
+        { jp: "たにがわのせせらぎ", tier: 3, d: [["谷川", "たにがわ"], ["の", "の"], ["せせらぎ", "せせらぎ"]] },
+        { jp: "もりがしずまりかえる", tier: 4, d: [["森", "もり"], ["が", "が"], ["静", "しず"], ["まり", "まり"], ["返", "かえ"], ["る", "る"]] },
+        { jp: "たいようがのぼる", tier: 3, d: [["太陽", "たいよう"], ["が", "が"], ["昇", "のぼ"], ["る", "る"]] },
+        { jp: "つきあかりがみちをてらす", tier: 4, d: [["月", "つき"], ["明", "あ"], ["かり", "かり"], ["が", "が"], ["道", "みち"], ["を", "を"], ["照", "て"], ["らす", "らす"]] },
+        { jp: "せんせいがほめてくれた", tier: 4, d: [["先生", "せんせい"], ["が", "が"], ["褒", "ほ"], ["めて", "めて"], ["くれた", "くれた"]] },
+        { jp: "しけんのけっかがでた", tier: 3, d: [["試験", "しけん"], ["の", "の"], ["結果", "けっか"], ["が", "が"], ["出", "で"], ["た", "た"]] },
+        { jp: "じゅぎょうがはじまる", tier: 3, d: [["授業", "じゅぎょう"], ["が", "が"], ["始", "はじ"], ["まる", "まる"]] },
+        { jp: "ほうかごにぶかつがある", tier: 4, d: [["放課後", "ほうかご"], ["に", "に"], ["部活", "ぶかつ"], ["が", "が"], ["ある", "ある"]] },
+        { jp: "かいぎがながびいた", tier: 3, d: [["会議", "かいぎ"], ["が", "が"], ["長", "なが"], ["引", "び"], ["いた", "いた"]] },
+        { jp: "しごとがおわった", tier: 3, d: [["仕事", "しごと"], ["が", "が"], ["終", "お"], ["わった", "わった"]] },
+        { jp: "きゅうけいじかんがみじかい", tier: 4, d: [["休憩", "きゅうけい"], ["時間", "じかん"], ["が", "が"], ["短", "みじか"], ["い", "い"]] },
+        { jp: "あたらしいなかまがふえた", tier: 4, d: [["新", "あたら"], ["しい", "しい"], ["仲間", "なかま"], ["が", "が"], ["増", "ふ"], ["えた", "えた"]] },
+        { jp: "ちーむでちからをあわせる", tier: 4, d: [["チーム", "ちーむ"], ["で", "で"], ["力", "ちから"], ["を", "を"], ["合", "あ"], ["わせる", "わせる"]] },
+        { jp: "もくひょうにむかってすすむ", tier: 4, d: [["目標", "もくひょう"], ["に", "に"], ["向", "む"], ["かって", "かって"], ["進", "すす"], ["む", "む"]] },
+        { jp: "けいかくをねりなおす", tier: 4, d: [["計画", "けいかく"], ["を", "を"], ["練", "ね"], ["り", "り"], ["直", "なお"], ["す", "す"]] },
+        { jp: "しりょうをあつめる", tier: 3, d: [["資料", "しりょう"], ["を", "を"], ["集", "あつ"], ["める", "める"]] },
+        { jp: "いけんをのべる", tier: 3, d: [["意見", "いけん"], ["を", "を"], ["述", "の"], ["べる", "べる"]] },
+        { jp: "しつもんにこたえる", tier: 3, d: [["質問", "しつもん"], ["に", "に"], ["答", "こた"], ["える", "える"]] },
+        { jp: "れんらくをとる", tier: 3, d: [["連絡", "れんらく"], ["を", "を"], ["取", "と"], ["る", "る"]] },
+        { jp: "よやくをとった", tier: 3, d: [["予約", "よやく"], ["を", "を"], ["取", "と"], ["った", "った"]] },
+        { jp: "でんしゃをのりかえる", tier: 4, d: [["電車", "でんしゃ"], ["を", "を"], ["乗", "の"], ["り", "り"], ["換", "か"], ["える", "える"]] },
+        { jp: "きっぷをなくした", tier: 3, d: [["切符", "きっぷ"], ["を", "を"], ["なくした", "なくした"]] },
+        { jp: "ちずをひろげる", tier: 3, d: [["地図", "ちず"], ["を", "を"], ["広", "ひろ"], ["げる", "げる"]] },
+        { jp: "みちにまよった", tier: 3, d: [["道", "みち"], ["に", "に"], ["迷", "まよ"], ["った", "った"]] },
+        { jp: "ちりもつもればやまとなる", tier: 5, d: [["塵", "ちり"], ["も", "も"], ["積", "つ"], ["もれば", "もれば"], ["山", "やま"], ["となる", "となる"]] },
+        { jp: "いそがばまわれ", tier: 3, d: [["急", "いそ"], ["がば", "がば"], ["回", "まわ"], ["れ", "れ"]] },
+        { jp: "さるもきからおちる", tier: 4, d: [["猿", "さる"], ["も", "も"], ["木", "き"], ["から", "から"], ["落", "お"], ["ちる", "ちる"]] },
+        { jp: "いしのうえにもさんねん", tier: 4, d: [["石", "いし"], ["の", "の"], ["上", "うえ"], ["にも", "にも"], ["三年", "さんねん"]] },
+        { jp: "ねこにこばん", tier: 2, d: [["猫", "ねこ"], ["に", "に"], ["小判", "こばん"]] },
+        { jp: "はなよりだんご", tier: 2, d: [["花", "はな"], ["より", "より"], ["団子", "だんご"]] },
+        { jp: "あめふってじかたまる", tier: 4, d: [["雨", "あめ"], ["降", "ふ"], ["って", "って"], ["地", "じ"], ["固", "かた"], ["まる", "まる"]] },
+        { jp: "わらうかどにはふくきたる", tier: 5, d: [["笑", "わら"], ["う", "う"], ["門", "かど"], ["には", "には"], ["福", "ふく"], ["来", "きた"], ["る", "る"]] },
+        { jp: "ときはかねなり", tier: 3, d: [["時", "とき"], ["は", "は"], ["金", "かね"], ["なり", "なり"]] },
+        { jp: "けんこうがだいいち", tier: 3, d: [["健康", "けんこう"], ["が", "が"], ["第一", "だいいち"]] },
+        { jp: "どりょくはうらぎらない", tier: 4, d: [["努力", "どりょく"], ["は", "は"], ["裏切", "うらぎ"], ["らない", "らない"]] },
+        { jp: "けいぞくはちからなり", tier: 4, d: [["継続", "けいぞく"], ["は", "は"], ["力", "ちから"], ["なり", "なり"]] },
+        { jp: "あしたはあしたのかぜがふく", tier: 5, d: [["明日", "あした"], ["は", "は"], ["明日", "あした"], ["の", "の"], ["風", "かぜ"], ["が", "が"], ["吹", "ふ"], ["く", "く"]] },
+        { jp: "しっぱいはせいこうのもと", tier: 5, d: [["失敗", "しっぱい"], ["は", "は"], ["成功", "せいこう"], ["の", "の"], ["元", "もと"]] },
+        { jp: "せんりのみちもいっぽから", tier: 5, d: [["千里", "せんり"], ["の", "の"], ["道", "みち"], ["も", "も"], ["一歩", "いっぽ"], ["から", "から"]] },
+        { jp: "ころんでもただではおきない", tier: 5, d: [["転", "ころ"], ["んで", "んで"], ["も", "も"], ["ただ", "ただ"], ["では", "では"], ["起", "お"], ["きない", "きない"]] },
+        { jp: "すきこそもののじょうずなれ", tier: 5, d: [["好", "す"], ["き", "き"], ["こそ", "こそ"], ["物", "もの"], ["の", "の"], ["上手", "じょうず"], ["なれ", "なれ"]] },
+        { jp: "あんずるよりうむがやすし", tier: 5, d: [["案", "あん"], ["ずる", "ずる"], ["より", "より"], ["産", "う"], ["む", "む"], ["が", "が"], ["易", "やす"], ["し", "し"]] },
+        { jp: "やまいはきから", tier: 3, d: [["病", "やまい"], ["は", "は"], ["気", "き"], ["から", "から"]] },
+        { jp: "ゆめはおおきく", tier: 3, d: [["夢", "ゆめ"], ["は", "は"], ["大", "おお"], ["きく", "きく"]] },
+        { jp: "あたらしいあさがはじまった", tier: 5, d: [["新", "あたら"], ["しい", "しい"], ["朝", "あさ"], ["が", "が"], ["始", "はじ"], ["まった", "まった"]] },
+        { jp: "きのうのことはわすれよう", tier: 5, d: [["昨日", "きのう"], ["の", "の"], ["こと", "こと"], ["は", "は"], ["忘", "わす"], ["れよう", "れよう"]] },
+        { jp: "あしたをもっとよくしたい", tier: 5, d: [["明日", "あした"], ["を", "を"], ["もっと", "もっと"], ["良", "よ"], ["く", "く"], ["したい", "したい"]] },
+        { jp: "ちいさなことからこつこつと", tier: 5, d: [["小", "ちい"], ["さな", "さな"], ["こと", "こと"], ["から", "から"], ["こつこつと", "こつこつと"]] },
+        { jp: "まいにちすこしずつすすむ", tier: 5, d: [["毎日", "まいにち"], ["少", "すこ"], ["し", "し"], ["ずつ", "ずつ"], ["進", "すす"], ["む", "む"]] },
+        { jp: "ともだちとわらいあう", tier: 4, d: [["友達", "ともだち"], ["と", "と"], ["笑", "わら"], ["い", "い"], ["合", "あ"], ["う", "う"]] },
+        { jp: "かぞくでしょくたくをかこむ", tier: 5, d: [["家族", "かぞく"], ["で", "で"], ["食卓", "しょくたく"], ["を", "を"], ["囲", "かこ"], ["む", "む"]] },
+        { jp: "てをつないであるく", tier: 4, d: [["手", "て"], ["を", "を"], ["つないで", "つないで"], ["歩", "ある"], ["く", "く"]] },
+        { jp: "うたをうたいながらおどる", tier: 5, d: [["歌", "うた"], ["を", "を"], ["歌", "うた"], ["いながら", "いながら"], ["踊", "おど"], ["る", "る"]] },
+        { jp: "ほしぞらをみあげる", tier: 4, d: [["星", "ほし"], ["空", "ぞら"], ["を", "を"], ["見", "み"], ["上", "あ"], ["げる", "げる"]] },
+        { jp: "あめのひはおうちじかん", tier: 4, d: [["雨", "あめ"], ["の", "の"], ["日", "ひ"], ["は", "は"], ["おうち", "おうち"], ["時間", "じかん"]] },
+        { jp: "はれのひはそとであそぶ", tier: 4, d: [["晴", "は"], ["れ", "れ"], ["の", "の"], ["日", "ひ"], ["は", "は"], ["外", "そと"], ["で", "で"], ["遊", "あそ"], ["ぶ", "ぶ"]] },
+        { jp: "くもりのひはどくしょびより", tier: 5, d: [["曇", "くも"], ["り", "り"], ["の", "の"], ["日", "ひ"], ["は", "は"], ["読書", "どくしょ"], ["日和", "びより"]] },
+        { jp: "ゆきのひはそりあそび", tier: 4, d: [["雪", "ゆき"], ["の", "の"], ["日", "ひ"], ["は", "は"], ["そり", "そり"], ["遊", "あそ"], ["び", "び"]] },
+        { jp: "かぜのひはせんたくびより", tier: 5, d: [["風", "かぜ"], ["の", "の"], ["日", "ひ"], ["は", "は"], ["洗濯", "せんたく"], ["日和", "びより"]] },
+        { jp: "なつのよるはすずしいかぜ", tier: 5, d: [["夏", "なつ"], ["の", "の"], ["夜", "よる"], ["は", "は"], ["涼", "すず"], ["しい", "しい"], ["風", "かぜ"]] },
+        { jp: "はるのひるはぽかぽかする", tier: 5, d: [["春", "はる"], ["の", "の"], ["昼", "ひる"], ["は", "は"], ["ぽかぽか", "ぽかぽか"], ["する", "する"]] },
+        { jp: "あきのゆうぐれはせつない", tier: 5, d: [["秋", "あき"], ["の", "の"], ["夕暮", "ゆうぐ"], ["れ", "れ"], ["は", "は"], ["切", "せつ"], ["ない", "ない"]] },
+        { jp: "ふゆのあさはふとんがこいしい", tier: 5, d: [["冬", "ふゆ"], ["の", "の"], ["朝", "あさ"], ["は", "は"], ["布団", "ふとん"], ["が", "が"], ["恋", "こい"], ["しい", "しい"]] },
+        { jp: "うみのうえにふねがうかぶ", tier: 5, d: [["海", "うみ"], ["の", "の"], ["上", "うえ"], ["に", "に"], ["船", "ふね"], ["が", "が"], ["浮", "う"], ["かぶ", "かぶ"]] },
+        { jp: "やまのうえにくもがかかる", tier: 5, d: [["山", "やま"], ["の", "の"], ["上", "うえ"], ["に", "に"], ["雲", "くも"], ["が", "が"], ["かかる", "かかる"]] },
+        { jp: "かわのほとりにさくらがさく", tier: 5, d: [["川", "かわ"], ["の", "の"], ["ほとり", "ほとり"], ["に", "に"], ["桜", "さくら"], ["が", "が"], ["咲", "さ"], ["く", "く"]] },
+        { jp: "もりのむこうにむらがある", tier: 5, d: [["森", "もり"], ["の", "の"], ["向", "む"], ["こう", "こう"], ["に", "に"], ["村", "むら"], ["が", "が"], ["ある", "ある"]] },
+        { jp: "まちのあかりがともる", tier: 4, d: [["町", "まち"], ["の", "の"], ["明", "あ"], ["かり", "かり"], ["が", "が"], ["灯", "とも"], ["る", "る"]] },
+        { jp: "えきまえはひとがおおい", tier: 4, d: [["駅前", "えきまえ"], ["は", "は"], ["人", "ひと"], ["が", "が"], ["多", "おお"], ["い", "い"]] },
+        { jp: "みせのまえにれつができる", tier: 5, d: [["店", "みせ"], ["の", "の"], ["前", "まえ"], ["に", "に"], ["列", "れつ"], ["が", "が"], ["できる", "できる"]] },
+        { jp: "ばすていでばすをまつ", tier: 4, d: [["バス停", "ばすてい"], ["で", "で"], ["バス", "ばす"], ["を", "を"], ["待", "ま"], ["つ", "つ"]] },
+        { jp: "くうこうでひこうきをみる", tier: 5, d: [["空港", "くうこう"], ["で", "で"], ["飛行機", "ひこうき"], ["を", "を"], ["見", "み"], ["る", "る"]] },
+        { jp: "みなとにふねがとまる", tier: 4, d: [["港", "みなと"], ["に", "に"], ["船", "ふね"], ["が", "が"], ["停", "と"], ["まる", "まる"]] },
+        { jp: "はしをわたるとむらがある", tier: 5, d: [["橋", "はし"], ["を", "を"], ["渡", "わた"], ["る", "る"], ["と", "と"], ["村", "むら"], ["が", "が"], ["ある", "ある"]] },
+        { jp: "りんごのはこをはこぶ", tier: 4, d: [["りんご", "りんご"], ["の", "の"], ["箱", "はこ"], ["を", "を"], ["運", "はこ"], ["ぶ", "ぶ"]] },
+        { jp: "みかんをむいてたべる", tier: 4, d: [["蜜柑", "みかん"], ["を", "を"], ["剥", "む"], ["いて", "いて"], ["食", "た"], ["べる", "べる"]] },
+        { jp: "すいかをわってたべる", tier: 4, d: [["西瓜", "すいか"], ["を", "を"], ["割", "わ"], ["って", "って"], ["食", "た"], ["べる", "べる"]] },
+        { jp: "ももがあまくておいしい", tier: 4, d: [["桃", "もも"], ["が", "が"], ["甘", "あま"], ["くて", "くて"], ["美味", "おい"], ["しい", "しい"]] },
+        { jp: "なしをひやしてたべる", tier: 4, d: [["梨", "なし"], ["を", "を"], ["冷", "ひ"], ["やして", "やして"], ["食", "た"], ["べる", "べる"]] },
+        { jp: "かきのきにみがなる", tier: 4, d: [["柿", "かき"], ["の", "の"], ["木", "き"], ["に", "に"], ["実", "み"], ["が", "が"], ["なる", "なる"]] },
+        { jp: "くりをひろってかえる", tier: 4, d: [["栗", "くり"], ["を", "を"], ["拾", "ひろ"], ["って", "って"], ["帰", "かえ"], ["る", "る"]] },
+        { jp: "いちごがりをたのしむ", tier: 4, d: [["苺", "いちご"], ["狩", "が"], ["り", "り"], ["を", "を"], ["楽", "たの"], ["しむ", "しむ"]] },
+        { jp: "ぶどうがりをたのしむ", tier: 4, d: [["葡萄", "ぶどう"], ["狩", "が"], ["り", "り"], ["を", "を"], ["楽", "たの"], ["しむ", "しむ"]] },
+        { jp: "さくらんぼがあかい", tier: 3, d: [["さくらんぼ", "さくらんぼ"], ["が", "が"], ["赤", "あか"], ["い", "い"]] },
+        { jp: "ぎゅうにゅうをこっぷにつぐ", tier: 5, d: [["牛乳", "ぎゅうにゅう"], ["を", "を"], ["コップ", "こっぷ"], ["に", "に"], ["注", "つ"], ["ぐ", "ぐ"]] },
+        { jp: "すーぷをすぷーんですくう", tier: 5, d: [["スープ", "すーぷ"], ["を", "を"], ["スプーン", "すぷーん"], ["で", "で"], ["すくう", "すくう"]] },
+        { jp: "さらをあらってかたづける", tier: 5, d: [["皿", "さら"], ["を", "を"], ["洗", "あら"], ["って", "って"], ["片", "かた"], ["付", "づ"], ["ける", "ける"]] },
+        { jp: "はしをただしくもつ", tier: 4, d: [["箸", "はし"], ["を", "を"], ["正", "ただ"], ["しく", "しく"], ["持", "も"], ["つ", "つ"]] },
+        { jp: "なべにみずをいれる", tier: 4, d: [["鍋", "なべ"], ["に", "に"], ["水", "みず"], ["を", "を"], ["入", "い"], ["れる", "れる"]] },
+        { jp: "ふらいぱんでたまごをやく", tier: 5, d: [["フライパン", "ふらいぱん"], ["で", "で"], ["卵", "たまご"], ["を", "を"], ["焼", "や"], ["く", "く"]] },
+        { jp: "ごはんをたくにおいがする", tier: 5, d: [["ご飯", "ごはん"], ["を", "を"], ["炊", "た"], ["く", "く"], ["匂", "にお"], ["いがする", "いがする"]] },
+        { jp: "やさいをきざんでいためる", tier: 5, d: [["野菜", "やさい"], ["を", "を"], ["刻", "きざ"], ["んで", "んで"], ["炒", "いた"], ["める", "める"]] },
+        { jp: "さかなをやいてしおをふる", tier: 5, d: [["魚", "さかな"], ["を", "を"], ["焼", "や"], ["いて", "いて"], ["塩", "しお"], ["を", "を"], ["振", "ふ"], ["る", "る"]] },
+        { jp: "にくをにこんでやわらかくする", tier: 6, d: [["肉", "にく"], ["を", "を"], ["煮", "に"], ["込", "こ"], ["んで", "んで"], ["柔", "やわ"], ["らかく", "らかく"], ["する", "する"]] },
+        { jp: "でんきをつけてへやをあかるくする", tier: 6, d: [["電気", "でんき"], ["を", "を"], ["つけて", "つけて"], ["部屋", "へや"], ["を", "を"], ["明", "あか"], ["るくする", "るくする"]] },
+        { jp: "まどをあけてかぜをいれる", tier: 5, d: [["窓", "まど"], ["を", "を"], ["開", "あ"], ["けて", "けて"], ["風", "かぜ"], ["を", "を"], ["入", "い"], ["れる", "れる"]] },
+        { jp: "どあをしめてかぎをかける", tier: 5, d: [["ドア", "どあ"], ["を", "を"], ["閉", "し"], ["めて", "めて"], ["鍵", "かぎ"], ["を", "を"], ["かける", "かける"]] },
+        { jp: "てーぶるをふいてきれいにする", tier: 6, d: [["テーブル", "てーぶる"], ["を", "を"], ["拭", "ふ"], ["いて", "いて"], ["綺麗", "きれい"], ["に", "に"], ["する", "する"]] },
+        { jp: "いすをならべてじゅんびする", tier: 5, d: [["椅子", "いす"], ["を", "を"], ["並", "なら"], ["べて", "べて"], ["準備", "じゅんび"], ["する", "する"]] },
+        { jp: "ほんだなにほんをならべる", tier: 5, d: [["本棚", "ほんだな"], ["に", "に"], ["本", "ほん"], ["を", "を"], ["並", "なら"], ["べる", "べる"]] },
+        { jp: "かばんにきょうかしょをいれる", tier: 6, d: [["鞄", "かばん"], ["に", "に"], ["教科書", "きょうかしょ"], ["を", "を"], ["入", "い"], ["れる", "れる"]] },
+        { jp: "ふでばこにえんぴつをいれる", tier: 6, d: [["筆箱", "ふでばこ"], ["に", "に"], ["鉛筆", "えんぴつ"], ["を", "を"], ["入", "い"], ["れる", "れる"]] },
+        { jp: "のーとにじをていねいにかく", tier: 6, d: [["ノート", "のーと"], ["に", "に"], ["字", "じ"], ["を", "を"], ["丁寧", "ていねい"], ["に", "に"], ["書", "か"], ["く", "く"]] },
+        { jp: "じしょをひいてしらべる", tier: 5, d: [["辞書", "じしょ"], ["を", "を"], ["引", "ひ"], ["いて", "いて"], ["調", "しら"], ["べる", "べる"]] },
+        { jp: "あさのたいそうでからだをほぐす", tier: 6, d: [["朝", "あさ"], ["の", "の"], ["体操", "たいそう"], ["で", "で"], ["体", "からだ"], ["を", "を"], ["ほぐす", "ほぐす"]] },
+        { jp: "うんどうのあとはみずをのむ", tier: 5, d: [["運動", "うんどう"], ["の", "の"], ["後", "あと"], ["は", "は"], ["水", "みず"], ["を", "を"], ["飲", "の"], ["む", "む"]] },
+        { jp: "すとれっちをしてけがをふせぐ", tier: 6, d: [["ストレッチ", "すとれっち"], ["を", "を"], ["して", "して"], ["怪我", "けが"], ["を", "を"], ["防", "ふせ"], ["ぐ", "ぐ"]] },
+        { jp: "まらそんでごーるをめざす", tier: 5, d: [["マラソン", "まらそん"], ["で", "で"], ["ゴール", "ごーる"], ["を", "を"], ["目指", "めざ"], ["す", "す"]] },
+        { jp: "やきゅうのれんしゅうをがんばる", tier: 6, d: [["野球", "やきゅう"], ["の", "の"], ["練習", "れんしゅう"], ["を", "を"], ["頑張", "がんば"], ["る", "る"]] },
+        { jp: "さっかーのしあいでごーるをきめる", tier: 6, d: [["サッカー", "さっかー"], ["の", "の"], ["試合", "しあい"], ["で", "で"], ["ゴール", "ごーる"], ["を", "を"], ["決", "き"], ["める", "める"]] },
+        { jp: "すいえいのたいかいにでる", tier: 5, d: [["水泳", "すいえい"], ["の", "の"], ["大会", "たいかい"], ["に", "に"], ["出", "で"], ["る", "る"]] },
+        { jp: "てにすのらけっとをにぎる", tier: 5, d: [["テニス", "てにす"], ["の", "の"], ["ラケット", "らけっと"], ["を", "を"], ["握", "にぎ"], ["る", "る"]] },
+        { jp: "ばすけっとぼーるをなげる", tier: 5, d: [["バスケットボール", "ばすけっとぼーる"], ["を", "を"], ["投", "な"], ["げる", "げる"]] },
+        { jp: "とざんのじゅんびをととのえる", tier: 6, d: [["登山", "とざん"], ["の", "の"], ["準備", "じゅんび"], ["を", "を"], ["整", "ととの"], ["える", "える"]] },
+        { jp: "しゃしんをあるばむにしまう", tier: 5, d: [["写真", "しゃしん"], ["を", "を"], ["アルバム", "あるばむ"], ["に", "に"], ["しまう", "しまう"]] },
+        { jp: "えをかいてかべにかざる", tier: 5, d: [["絵", "え"], ["を", "を"], ["描", "か"], ["いて", "いて"], ["壁", "かべ"], ["に", "に"], ["飾", "かざ"], ["る", "る"]] },
+        { jp: "うたごえがきこえてくる", tier: 5, d: [["歌声", "うたごえ"], ["が", "が"], ["聞", "き"], ["こえてくる", "こえてくる"]] },
+        { jp: "ぴあののねいろがひびく", tier: 5, d: [["ピアノ", "ぴあの"], ["の", "の"], ["音色", "ねいろ"], ["が", "が"], ["響", "ひび"], ["く", "く"]] },
+        { jp: "ぎたーをひいてうたう", tier: 5, d: [["ギター", "ぎたー"], ["を", "を"], ["弾", "ひ"], ["いて", "いて"], ["歌", "うた"], ["う", "う"]] },
+        { jp: "ほんのつづきがきになる", tier: 5, d: [["本", "ほん"], ["の", "の"], ["続", "つづ"], ["き", "き"], ["が", "が"], ["気", "き"], ["になる", "になる"]] },
+        { jp: "ものがたりのおわりがさみしい", tier: 6, d: [["物語", "ものがたり"], ["の", "の"], ["終", "お"], ["わり", "わり"], ["が", "が"], ["寂", "さみ"], ["しい", "しい"]] },
+        { jp: "あたらしいせかいがひろがる", tier: 5, d: [["新", "あたら"], ["しい", "しい"], ["世界", "せかい"], ["が", "が"], ["広", "ひろ"], ["がる", "がる"]] },
+        { jp: "ゆめのなかでそらをとんだ", tier: 5, d: [["夢", "ゆめ"], ["の", "の"], ["中", "なか"], ["で", "で"], ["空", "そら"], ["を", "を"], ["飛", "と"], ["んだ", "んだ"]] },
+        { jp: "あしたもきっとよいてんきだ", tier: 5, d: [["明日", "あした"], ["も", "も"], ["きっと", "きっと"], ["良", "よ"], ["い", "い"], ["天気", "てんき"], ["だ", "だ"]] },
+        /* 追加分（301〜400）：『らき☆すた』柊かがみ関係。セリフ系と、柊かがみ周りの単語・話題系。抽選は全プールから完全ランダム */
+        { jp: "こなたあんたいいかげんにしなさい", tier: 5, d: [["こなた", "こなた"], ["あんた", "あんた"], ["いいかげん", "いいかげん"], ["にしなさい", "にしなさい"]] },
+        { jp: "なにいってんのこなた", tier: 3, d: [["何", "なに"], ["言", "い"], ["ってんの", "ってんの"], ["こなた", "こなた"]] },
+        { jp: "それはただのいいわけでしょ", tier: 5, d: [["それは", "それは"], ["ただの", "ただの"], ["言", "い"], ["い", "い"], ["訳", "わけ"], ["でしょ", "でしょ"]] },
+        { jp: "げーむはほどほどにしなさい", tier: 5, d: [["ゲーム", "げーむ"], ["は", "は"], ["ほどほどにしなさい", "ほどほどにしなさい"]] },
+        { jp: "しゅくだいやったのこなた", tier: 4, d: [["宿題", "しゅくだい"], ["やったの", "やったの"], ["こなた", "こなた"]] },
+        { jp: "あんたのせいでつかれるわ", tier: 5, d: [["あんた", "あんた"], ["の", "の"], ["せいで", "せいで"], ["疲", "つか"], ["れるわ", "れるわ"]] },
+        { jp: "もうしらないあんたなんか", tier: 5, d: [["もう", "もう"], ["知", "し"], ["らない", "らない"], ["あんた", "あんた"], ["なんか", "なんか"]] },
+        { jp: "ちょっとこなたきいてるの", tier: 5, d: [["ちょっと", "ちょっと"], ["こなた", "こなた"], ["聞", "き"], ["いてるの", "いてるの"]] },
+        { jp: "だからそれはちがうって", tier: 4, d: [["だから", "だから"], ["それは", "それは"], ["違", "ちが"], ["うって", "うって"]] },
+        { jp: "あんたほんとにしょうがない", tier: 5, d: [["あんた", "あんた"], ["ほんとに", "ほんとに"], ["しょうがない", "しょうがない"]] },
+        { jp: "てすとまえくらいべんきょうしなさい", tier: 7, d: [["テスト", "てすと"], ["前", "まえ"], ["くらい", "くらい"], ["勉強", "べんきょう"], ["しなさい", "しなさい"]] },
+        { jp: "よふかししてげーむなんてだめ", tier: 6, d: [["夜更かし", "よふかし"], ["して", "して"], ["ゲーム", "げーむ"], ["なんて", "なんて"], ["だめ", "だめ"]] },
+        { jp: "こなたのばかもうしらない", tier: 5, d: [["こなた", "こなた"], ["の", "の"], ["ばか", "ばか"], ["もう", "もう"], ["知", "し"], ["らない", "らない"]] },
+        { jp: "わたしにたよってばかりいないで", tier: 6, d: [["私", "わたし"], ["に", "に"], ["頼", "たよ"], ["って", "って"], ["ばかり", "ばかり"], ["いないで", "いないで"]] },
+        { jp: "じぶんのことはじぶんでやりなさい", tier: 7, d: [["自分", "じぶん"], ["の", "の"], ["こと", "こと"], ["は", "は"], ["自分", "じぶん"], ["で", "で"], ["やりなさい", "やりなさい"]] },
+        { jp: "まったくあんたはせわがやける", tier: 6, d: [["まったく", "まったく"], ["あんた", "あんた"], ["は", "は"], ["世話", "せわ"], ["が", "が"], ["やける", "やける"]] },
+        { jp: "ひとをからかうのもたいがいにして", tier: 7, d: [["人", "ひと"], ["を", "を"], ["からかう", "からかう"], ["のも", "のも"], ["たいがいにして", "たいがいにして"]] },
+        { jp: "それいじょういうとおこるわよ", tier: 6, d: [["それ", "それ"], ["以上", "いじょう"], ["言", "い"], ["うと", "うと"], ["怒", "おこ"], ["るわよ", "るわよ"]] },
+        { jp: "わたしはおこってないただあきれてるだけ", tier: 8, d: [["私", "わたし"], ["は", "は"], ["怒", "おこ"], ["ってない", "ってない"], ["ただ", "ただ"], ["あきれてるだけ", "あきれてるだけ"]] },
+        { jp: "こなたあしたのじゅぎょうだいじょうぶなの", tier: 7, d: [["こなた", "こなた"], ["明日", "あした"], ["の", "の"], ["授業", "じゅぎょう"], ["大丈夫", "だいじょうぶ"], ["なの", "なの"]] },
+        { jp: "つかさあさだよおきなさい", tier: 5, d: [["つかさ", "つかさ"], ["朝", "あさ"], ["だよ", "だよ"], ["起", "お"], ["きなさい", "きなさい"]] },
+        { jp: "つかさわすれものはない", tier: 4, d: [["つかさ", "つかさ"], ["忘", "わす"], ["れ", "れ"], ["物", "もの"], ["はない", "はない"]] },
+        { jp: "つかさはやくしないとおくれるよ", tier: 6, d: [["つかさ", "つかさ"], ["早", "はや"], ["くしないと", "くしないと"], ["遅", "おく"], ["れるよ", "れるよ"]] },
+        { jp: "つかさかぜひかないようにね", tier: 5, d: [["つかさ", "つかさ"], ["風邪", "かぜ"], ["ひかないようにね", "ひかないようにね"]] },
+        { jp: "つかさのぶんもつくってあげる", tier: 6, d: [["つかさ", "つかさ"], ["の", "の"], ["分", "ぶん"], ["も", "も"], ["作", "つく"], ["ってあげる", "ってあげる"]] },
+        { jp: "つかさはわたしがまもるから", tier: 5, d: [["つかさ", "つかさ"], ["は", "は"], ["私", "わたし"], ["が", "が"], ["守", "まも"], ["るから", "るから"]] },
+        { jp: "つかさむりしなくていいのよ", tier: 5, d: [["つかさ", "つかさ"], ["無理", "むり"], ["しなくて", "しなくて"], ["いいのよ", "いいのよ"]] },
+        { jp: "つかさてすとおつかれさま", tier: 5, d: [["つかさ", "つかさ"], ["テスト", "てすと"], ["お", "お"], ["疲", "つか"], ["れ", "れ"], ["様", "さま"]] },
+        { jp: "つかさあまいものたべすぎ", tier: 5, d: [["つかさ", "つかさ"], ["甘", "あま"], ["いもの", "いもの"], ["食", "た"], ["べすぎ", "べすぎ"]] },
+        { jp: "つかさのねがおはかわいいけど", tier: 6, d: [["つかさ", "つかさ"], ["の", "の"], ["寝顔", "ねがお"], ["は", "は"], ["かわいいけど", "かわいいけど"]] },
+        { jp: "つかさまたねぼうしたの", tier: 4, d: [["つかさ", "つかさ"], ["また", "また"], ["寝坊", "ねぼう"], ["したの", "したの"]] },
+        { jp: "つかさしゅくだいわすれてない", tier: 6, d: [["つかさ", "つかさ"], ["宿題", "しゅくだい"], ["わすれてない", "わすれてない"]] },
+        { jp: "りくつでかんがえればわかるでしょ", tier: 7, d: [["理屈", "りくつ"], ["で", "で"], ["考", "かんが"], ["えれば", "えれば"], ["わかるでしょ", "わかるでしょ"]] },
+        { jp: "かんじょうろんじゃはなしにならない", tier: 7, d: [["感情論", "かんじょうろん"], ["じゃ", "じゃ"], ["話", "はなし"], ["にならない", "にならない"]] },
+        { jp: "じじつをかくにんしてからいいなさい", tier: 8, d: [["事実", "じじつ"], ["を", "を"], ["確認", "かくにん"], ["してから", "してから"], ["言", "い"], ["いなさい", "いなさい"]] },
+        { jp: "それはたんなるきのせいよ", tier: 5, d: [["それは", "それは"], ["単", "たん"], ["なる", "なる"], ["気", "き"], ["のせいよ", "のせいよ"]] },
+        { jp: "けいかくてきにやればまにあうはず", tier: 7, d: [["計画的", "けいかくてき"], ["に", "に"], ["やれば", "やれば"], ["間", "ま"], ["に", "に"], ["合", "あ"], ["うはず", "うはず"]] },
+        { jp: "べんきょうはこつこつやるものよ", tier: 6, d: [["勉強", "べんきょう"], ["は", "は"], ["こつこつ", "こつこつ"], ["やるものよ", "やるものよ"]] },
+        { jp: "せいせきはどりょくのけっかよ", tier: 6, d: [["成績", "せいせき"], ["は", "は"], ["努力", "どりょく"], ["の", "の"], ["結果", "けっか"], ["よ", "よ"]] },
+        { jp: "よしゅうふくしゅうはだいじよ", tier: 6, d: [["予習", "よしゅう"], ["復習", "ふくしゅう"], ["は", "は"], ["大事", "だいじ"], ["よ", "よ"]] },
+        { jp: "あいまいなへんじはやめて", tier: 5, d: [["あいまいな", "あいまいな"], ["返事", "へんじ"], ["は", "は"], ["やめて", "やめて"]] },
+        { jp: "すうじでみればいちもくりょうぜん", tier: 7, d: [["数字", "すうじ"], ["で", "で"], ["見", "み"], ["れば", "れば"], ["一目瞭然", "いちもくりょうぜん"]] },
+        { jp: "むだなじかんはさけたいの", tier: 5, d: [["無駄", "むだ"], ["な", "な"], ["時間", "じかん"], ["は", "は"], ["さけたいの", "さけたいの"]] },
+        { jp: "ものごとはじゅんばんがだいじ", tier: 6, d: [["物事", "ものごと"], ["は", "は"], ["順番", "じゅんばん"], ["が", "が"], ["大事", "だいじ"]] },
+        { jp: "べべつにあんたのためじゃないんだから", tier: 7, d: [["べ", "べ"], ["別", "べつ"], ["に", "に"], ["あんた", "あんた"], ["の", "の"], ["ため", "ため"], ["じゃないんだから", "じゃないんだから"]] },
+        { jp: "かんちがいしないでよね", tier: 4, d: [["勘違", "かんちが"], ["いしないでよね", "いしないでよね"]] },
+        { jp: "ううれしいわけじゃないけど", tier: 6, d: [["う", "う"], ["嬉", "うれ"], ["しいわけじゃないけど", "しいわけじゃないけど"]] },
+        { jp: "あありがとうなんてべつに", tier: 5, d: [["あ", "あ"], ["ありがとう", "ありがとう"], ["なんて", "なんて"], ["別", "べつ"], ["に", "に"]] },
+        { jp: "ほめられてもうれしくないわよ", tier: 6, d: [["褒", "ほ"], ["められても", "められても"], ["嬉", "うれ"], ["しくないわよ", "しくないわよ"]] },
+        { jp: "てれてなんかないわよほんとに", tier: 6, d: [["照", "て"], ["れてなんか", "れてなんか"], ["ないわよ", "ないわよ"], ["ほんとに", "ほんとに"]] },
+        { jp: "わたしはふつうにしてるだけ", tier: 5, d: [["私", "わたし"], ["は", "は"], ["普通", "ふつう"], ["にしてるだけ", "にしてるだけ"]] },
+        { jp: "そんなめでみないでよね", tier: 5, d: [["そんな", "そんな"], ["目", "め"], ["で", "で"], ["見", "み"], ["ないでよね", "ないでよね"]] },
+        { jp: "かおがあついのはへやがあついから", tier: 7, d: [["顔", "かお"], ["が", "が"], ["熱", "あつ"], ["いのは", "いのは"], ["部屋", "へや"], ["が", "が"], ["熱", "あつ"], ["いから", "いから"]] },
+        { jp: "わたしはひいらぎかがみ", tier: 4, d: [["私", "わたし"], ["は", "は"], ["柊", "ひいらぎ"], ["かがみ", "かがみ"]] },
+        { jp: "かがみってよんでいいわよ", tier: 5, d: [["かがみ", "かがみ"], ["って", "って"], ["呼", "よ"], ["んで", "んで"], ["いいわよ", "いいわよ"]] },
+        { jp: "つっこみはつかれるのよ", tier: 4, d: [["ツッコミ", "つっこみ"], ["は", "は"], ["疲", "つか"], ["れるのよ", "れるのよ"]] },
+        { jp: "まいにちつっこんでばかりいる", tier: 6, d: [["毎日", "まいにち"], ["つっこんで", "つっこんで"], ["ばかりいる", "ばかりいる"]] },
+        { jp: "たまにはゆっくりしたいわ", tier: 5, d: [["たまには", "たまには"], ["ゆっくり", "ゆっくり"], ["したいわ", "したいわ"]] },
+        { jp: "ほんのつづきがきになるの", tier: 5, d: [["本", "ほん"], ["の", "の"], ["続", "つづ"], ["きが", "きが"], ["気", "き"], ["になるの", "になるの"]] },
+        { jp: "あまいものはべつばらなのよ", tier: 6, d: [["甘", "あま"], ["いものは", "いものは"], ["別腹", "べつばら"], ["なのよ", "なのよ"]] },
+        { jp: "ひいらぎかがみはついんてーる", tier: 5, d: [["柊", "ひいらぎ"], ["かがみ", "かがみ"], ["は", "は"], ["ツインテール", "ついんてーる"]] },
+        { jp: "かがみのついんてーるはむらさきいろ", tier: 7, d: [["かがみ", "かがみ"], ["の", "の"], ["ツインテール", "ついんてーる"], ["は", "は"], ["紫色", "むらさきいろ"]] },
+        { jp: "りぼんでむすんだついんてーる", tier: 6, d: [["リボン", "りぼん"], ["で", "で"], ["結", "むす"], ["んだ", "んだ"], ["ツインテール", "ついんてーる"]] },
+        { jp: "かがみとつかさはふたごのしまい", tier: 6, d: [["かがみ", "かがみ"], ["と", "と"], ["つかさ", "つかさ"], ["は", "は"], ["双子", "ふたご"], ["の", "の"], ["姉妹", "しまい"]] },
+        { jp: "つかさはかがみのいもうと", tier: 5, d: [["つかさ", "つかさ"], ["は", "は"], ["かがみ", "かがみ"], ["の", "の"], ["妹", "いもうと"]] },
+        { jp: "かがみはふたごのおねえちゃん", tier: 6, d: [["かがみ", "かがみ"], ["は", "は"], ["双子", "ふたご"], ["の", "の"], ["おねえちゃん", "おねえちゃん"]] },
+        { jp: "しまいのたんじょうびはたなばた", tier: 6, d: [["姉妹", "しまい"], ["の", "の"], ["誕生日", "たんじょうび"], ["は", "は"], ["七夕", "たなばた"]] },
+        { jp: "かがみのたんじょうびはしちがつなのか", tier: 7, d: [["かがみ", "かがみ"], ["の", "の"], ["誕生日", "たんじょうび"], ["は", "は"], ["七月", "しちがつ"], ["七日", "なのか"]] },
+        { jp: "かがみはおーがたのふたご", tier: 5, d: [["かがみ", "かがみ"], ["は", "は"], ["O型", "おーがた"], ["の", "の"], ["双子", "ふたご"]] },
+        { jp: "じんじゃでみこのあるばいと", tier: 6, d: [["神社", "じんじゃ"], ["で", "で"], ["巫女", "みこ"], ["の", "の"], ["アルバイト", "あるばいと"]] },
+        { jp: "はつもうではみこふくでおてつだい", tier: 7, d: [["初詣", "はつもうで"], ["は", "は"], ["巫女服", "みこふく"], ["で", "で"], ["お", "お"], ["手伝", "てつだ"], ["い", "い"]] },
+        { jp: "みこのばいとはおしょうがつがほんばん", tier: 8, d: [["巫女", "みこ"], ["の", "の"], ["バイト", "ばいと"], ["は", "は"], ["お", "お"], ["正月", "しょうがつ"], ["が", "が"], ["本番", "ほんばん"]] },
+        { jp: "かがみはべんきょうがとくい", tier: 5, d: [["かがみ", "かがみ"], ["は", "は"], ["勉強", "べんきょう"], ["が", "が"], ["得意", "とくい"]] },
+        { jp: "かがみのせいせきはいつもじょうい", tier: 7, d: [["かがみ", "かがみ"], ["の", "の"], ["成績", "せいせき"], ["は", "は"], ["いつも", "いつも"], ["上位", "じょうい"]] },
+        { jp: "かがみはどくしょがだいすき", tier: 5, d: [["かがみ", "かがみ"], ["は", "は"], ["読書", "どくしょ"], ["が", "が"], ["大好", "だいす"], ["き", "き"]] },
+        { jp: "かがみはらいとのべるもよんでいる", tier: 7, d: [["かがみ", "かがみ"], ["は", "は"], ["ライトノベル", "らいとのべる"], ["も", "も"], ["読", "よ"], ["んでいる", "んでいる"]] },
+        { jp: "かがみのほんだなはらいとのべるだらけ", tier: 8, d: [["かがみ", "かがみ"], ["の", "の"], ["本棚", "ほんだな"], ["は", "は"], ["ライトノベル", "らいとのべる"], ["だらけ", "だらけ"]] },
+        { jp: "あまいものにめがないかがみ", tier: 6, d: [["甘", "あま"], ["いものに", "いものに"], ["目", "め"], ["がない", "がない"], ["かがみ", "かがみ"]] },
+        { jp: "たいじゅうをきにするかがみ", tier: 5, d: [["体重", "たいじゅう"], ["を", "を"], ["気", "き"], ["にする", "にする"], ["かがみ", "かがみ"]] },
+        { jp: "けーきをまえにまようかがみ", tier: 5, d: [["ケーキ", "けーき"], ["を", "を"], ["前", "まえ"], ["に", "に"], ["迷", "まよ"], ["う", "う"], ["かがみ", "かがみ"]] },
+        { jp: "だいえっとちゅうでもぷりんはたべる", tier: 7, d: [["ダイエット", "だいえっと"], ["中", "ちゅう"], ["でも", "でも"], ["プリン", "ぷりん"], ["は", "は"], ["食", "た"], ["べる", "べる"]] },
+        { jp: "かがみのしゅみはどくしょとすいみん", tier: 7, d: [["かがみ", "かがみ"], ["の", "の"], ["趣味", "しゅみ"], ["は", "は"], ["読書", "どくしょ"], ["と", "と"], ["睡眠", "すいみん"]] },
+        { jp: "かがみはつっこみたんとうのじょしこうせい", tier: 8, d: [["かがみ", "かがみ"], ["は", "は"], ["ツッコミ", "つっこみ"], ["担当", "たんとう"], ["の", "の"], ["女子高生", "じょしこうせい"]] },
+        { jp: "こなたのぼけにかがみのつっこみ", tier: 6, d: [["こなた", "こなた"], ["の", "の"], ["ボケ", "ぼけ"], ["に", "に"], ["かがみ", "かがみ"], ["の", "の"], ["ツッコミ", "つっこみ"]] },
+        { jp: "かがみはりょうおうがくえんのせいと", tier: 7, d: [["かがみ", "かがみ"], ["は", "は"], ["陵桜学園", "りょうおうがくえん"], ["の", "の"], ["生徒", "せいと"]] },
+        { jp: "かがみのせいふくはせーらーふく", tier: 6, d: [["かがみ", "かがみ"], ["の", "の"], ["制服", "せいふく"], ["は", "は"], ["セーラー服", "せーらーふく"]] },
+        { jp: "かがみはあねきはだのせいかく", tier: 6, d: [["かがみ", "かがみ"], ["は", "は"], ["姉貴肌", "あねきはだ"], ["の", "の"], ["性格", "せいかく"]] },
+        { jp: "かがみはじつはさみしがりや", tier: 6, d: [["かがみ", "かがみ"], ["は", "は"], ["実", "じつ"], ["は", "は"], ["さみしがりや", "さみしがりや"]] },
+        { jp: "かがみはなかまおもいのいいあね", tier: 7, d: [["かがみ", "かがみ"], ["は", "は"], ["仲間思", "なかまおも"], ["いの", "いの"], ["いい", "いい"], ["姉", "あね"]] },
+        { jp: "かがみはてれるとかおがあかくなる", tier: 7, d: [["かがみ", "かがみ"], ["は", "は"], ["照", "て"], ["れると", "れると"], ["顔", "かお"], ["が", "が"], ["赤", "あか"], ["くなる", "くなる"]] },
+        { jp: "つかさをしんぱいするかがみのまいにち", tier: 8, d: [["つかさ", "つかさ"], ["を", "を"], ["心配", "しんぱい"], ["する", "する"], ["かがみ", "かがみ"], ["の", "の"], ["毎日", "まいにち"]] },
+        { jp: "かがみはあさにいつもつかさをおこす", tier: 8, d: [["かがみ", "かがみ"], ["は", "は"], ["朝", "あさ"], ["に", "に"], ["いつも", "いつも"], ["つかさ", "つかさ"], ["を", "を"], ["起", "お"], ["こす", "こす"]] },
+        { jp: "かがみのつっこみはあいじょうのうらがえし", tier: 9, d: [["かがみ", "かがみ"], ["の", "の"], ["ツッコミ", "つっこみ"], ["は", "は"], ["愛情", "あいじょう"], ["の", "の"], ["裏返", "うらがえ"], ["し", "し"]] },
+        { jp: "こなたとかがみはなかのいいともだち", tier: 7, d: [["こなた", "こなた"], ["と", "と"], ["かがみ", "かがみ"], ["は", "は"], ["仲", "なか"], ["の", "の"], ["いい", "いい"], ["友達", "ともだち"]] },
+        { jp: "かがみはげーむがにがて", tier: 4, d: [["かがみ", "かがみ"], ["は", "は"], ["ゲーム", "げーむ"], ["が", "が"], ["苦手", "にがて"]] },
+        { jp: "かがみはからおけでてれる", tier: 5, d: [["かがみ", "かがみ"], ["は", "は"], ["カラオケ", "からおけ"], ["で", "で"], ["照", "て"], ["れる", "れる"]] },
+        { jp: "かがみはねこがすきらしい", tier: 5, d: [["かがみ", "かがみ"], ["は", "は"], ["猫", "ねこ"], ["が", "が"], ["好", "す"], ["きらしい", "きらしい"]] },
+        { jp: "かがみのみりょくはつんでれなところ", tier: 7, d: [["かがみ", "かがみ"], ["の", "の"], ["魅力", "みりょく"], ["は", "は"], ["ツンデレ", "つんでれ"], ["な", "な"], ["ところ", "ところ"]] },
+        { jp: "かがみはいちねんかんべつくらすだった", tier: 8, d: [["かがみ", "かがみ"], ["は", "は"], ["一年間", "いちねんかん"], ["別", "べつ"], ["クラス", "くらす"], ["だった", "だった"]] },
+        { jp: "かがみのゆめはまだひみつ", tier: 4, d: [["かがみ", "かがみ"], ["の", "の"], ["夢", "ゆめ"], ["は", "は"], ["まだ", "まだ"], ["秘密", "ひみつ"]] }
+      ];
+
+      /* ================= レベル設定 =================
+         cps: かがみんの平均打鍵/秒、fail: 1秒あたりの「つまずき」発生率の目安
+         tierMax: 出題する文の最大tier（レベルが上がるほど長い文）
+      ==================================================== */
+      var LEVELS = [
+        null,
+        { cps: 1.6, fail: 0.55, tierMax: 1, label: "おさんぽ速度", desc: "Lv.1 ― わたしはまだキーボード見ないと打てないのよ。あんたも？" },
+        { cps: 2.2, fail: 0.50, tierMax: 2, label: "のんびり", desc: "Lv.2 ― ちょっと慣れてきたみたい。でもまだまだ遅いわよ。" },
+        { cps: 2.9, fail: 0.45, tierMax: 3, label: "ふつう", desc: "Lv.3 ― 一般人の平均くらい。油断すると抜かれるわよ。" },
+        { cps: 3.6, fail: 0.40, tierMax: 4, label: "そこそこ", desc: "Lv.4 ― 事務仕事なら困らない速さ。ここから本番よ。" },
+        { cps: 4.3, fail: 0.35, tierMax: 5, label: "速い", desc: "Lv.5 ― オフィスワーク上位の速さ。油断すると置いていかれるわよ。" },
+        { cps: 5.0, fail: 0.30, tierMax: 6, label: "かなり速い", desc: "Lv.6 ― 秒間5打鍵。ミスしたら負けると思って。" },
+        { cps: 5.7, fail: 0.26, tierMax: 7, label: "エンジニア級", desc: "Lv.7 ― 打ち慣れたエンジニア並み。私もそろそろ本気を出そうかしら。" },
+        { cps: 6.4, fail: 0.22, tierMax: 8, label: "達人手前", desc: "Lv.8 ― 秒間6.4打鍵。達人クラスとほぼ互角の領域よ。" },
+        { cps: 7.1, fail: 0.18, tierMax: 9, label: "達人", desc: "Lv.9 ― 秒間7打鍵超え。寿司打で大台に乗せる人の速さよ。" },
+        { cps: 7.8, fail: 0.14, tierMax: 10, label: "神速", desc: "Lv.10 ― 秒間7.8打鍵、つまずきも激減。勝てたら、間違いなく上級者よ。" },
+        { cps: 8.5, fail: 0.11, tierMax: 10, label: "神速の先", desc: "Lv.11 ― 秒間8.5打鍵。つまずきはもう、ほとんど残ってないわ。" },
+        { cps: 9.2, fail: 0.09, tierMax: 10, label: "超高速", desc: "Lv.12 ― 秒間9.2打鍵。指の動きに残像がついてくる領域よ。" },
+        { cps: 9.9, fail: 0.07, tierMax: 10, label: "人間離れ", desc: "Lv.13 ― 秒間9.9打鍵。ここからは人間離れした世界よ。" },
+        { cps: 10.6, fail: 0.06, tierMax: 10, label: "鬼神", desc: "Lv.14 ― 秒間10.6打鍵。ミスひとつで置いていかれるわ。" },
+        { cps: 11.3, fail: 0.05, tierMax: 10, label: "最終形態", desc: "Lv.15 ― 秒間11.3打鍵、つまずきはほぼゼロ。これが私の本気よ。勝てたら、文句なしの最速よ。" }
+      ];
+
+      /* ================= 状態 ================= */
+      var state = {
+        level: 5,
+        targetPoints: 10,
+        scoreYou: 0,
+        scoreKag: 0,
+        round: 0,
+        sentence: null,
+        lastSentenceRo: "",
+        racing: false,
+        roundOver: false,
+        kagPos: 0,          /* かがみんの入力済み文字数（小数） */
+        kagReadyAt: 0,      /* かがみんがお題を読み終える時刻（この時刻まで打たない） */
+        kagReadingMs: 0,    /* 今回の「読む時間」の長さ */
+        kagHasStarted: false, /* 読む時間を終えて打ち始めたか */
+        kagStallUntil: 0,   /* つまずき終了時刻 */
+        kagTimer: null,
+        kagDeadlines: [],   /* 各ローマ字文字が打ち終わる累積時刻（アクティブ時間ms） */
+        kagDurations: [],   /* 各ローマ字文字の所要時間（ms） */
+        kagActiveMs: 0,     /* つまずき中を除いた経過時間（ms） */
+        kagLastNow: 0,      /* 前回tickの時刻（つまずき中はペース時計を止めるため） */
+        roundStartAt: 0,
+        totalKeys: 0,       /* 正しく打てたキー数（累計） */
+        totalMiss: 0,
+        roundKeys: 0,
+        roundMiss: 0,
+        roundTimes: [],     /* あなたが打ち切ったラウンドの所要秒 */
+        winLens: [],        /* あなたが打ち切ったラウンドの文長 */
+        /* --- 詳細表示用の集計（結果画面の「詳細を開く」で使う） --- */
+        keyStats: {},       /* 次に打つべき文字 → { att: 打鍵数, miss: ミス数 }（苦手キー集計） */
+        roundMissMarks: [], /* 今のラウンドのミス位置 { pos: 打ち済み文字数, expected: 期待した文字 } */
+        roundRecords: [],   /* 終わったラウンドの記録（文・勝敗・時間・ミス位置） */
+        streak: 0,          /* 現在の連続正解数 */
+        maxStreak: 0        /* 最大連続正解数 */
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var screens = { standby: $("screen-standby"), battle: $("screen-battle"), result: $("screen-result") };
+      function showScreen(name) {
+        Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("active", k === name); });
+        window.scrollTo(0, 0);
+      }
+
+      /* ================= 音（小さな効果音） ================= */
+      var audioCtx = null;
+      function beep(freq, dur, type, gain) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          g.gain.value = gain || 0.05;
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.08));
+          o.stop(audioCtx.currentTime + (dur || 0.08));
+        } catch (e) { /* 音が出なくてもゲームは続行 */ }
+      }
+
+      /* ================= 待機画面の設定UI ================= */
+      var levelGrid = $("levelGrid");
+      LEVELS.slice(1).forEach(function (lv, i) {
+        var lvNo = i + 1;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "level-btn" + (lvNo === state.level ? " selected" : "");
+        b.dataset.level = lvNo;
+        b.innerHTML = '<span class="lv"><small>Lv.</small>' + lvNo + '</span><span class="spd">' + lv.cps.toFixed(1) + '打鍵/秒</span>';
+        b.addEventListener("click", function () {
+          state.level = lvNo;
+          levelGrid.querySelectorAll(".level-btn").forEach(function (x) { x.classList.toggle("selected", +x.dataset.level === lvNo); });
+          $("levelDesc").textContent = LEVELS[lvNo].desc;
+          beep(660, 0.05, "sine", 0.03);
+        });
+        levelGrid.appendChild(b);
+      });
+      $("levelDesc").textContent = LEVELS[state.level].desc;
+
+      var pointsRow = $("pointsRow");
+      pointsRow.querySelectorAll(".point-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          pointsRow.querySelectorAll(".point-chip").forEach(function (c) { c.classList.remove("selected"); });
+          chip.classList.add("selected");
+          $("pointsCustom").value = "";
+          state.targetPoints = +chip.dataset.points;
+        });
+      });
+      $("pointsCustom").addEventListener("input", function () {
+        var v = parseInt(this.value, 10);
+        if (!isNaN(v)) {
+          pointsRow.querySelectorAll(".point-chip").forEach(function (c) { c.classList.remove("selected"); });
+          state.targetPoints = Math.min(50, Math.max(1, v));
+        }
+      });
+
+      /* ================= スコア表示 ================= */
+      function renderScore() {
+        $("scoreYou").textContent = state.scoreYou;
+        $("scoreKag").textContent = state.scoreKag;
+        $("roundNo").textContent = "ROUND " + Math.max(1, state.round);
+        $("levelBadge").textContent = "Lv." + state.level + " / 先に" + state.targetPoints + "点";
+        function dots(el, n, cls) {
+          el.innerHTML = "";
+          for (var i = 0; i < state.targetPoints; i++) {
+            var d = document.createElement("span");
+            d.className = "dot" + (i < n ? " " + cls : "");
+            el.appendChild(d);
+          }
+        }
+        dots($("dotsYou"), state.scoreYou, "on-you");
+        dots($("dotsKag"), state.scoreKag, "on-kag");
+      }
+
+      /* ===ROMAJI-ENGINE-START=== */
+      /* ================= ローマ字判定（かな単位・複数綴り対応） =================
+         お題をかな単位に分解し、各かなに複数の綴り候補を持たせる。
+         ユーザの入力が「今のかなの候補のどれか」の途中まで正しく
+         打てている限りミスにせず、候補を確定したら次のかなへ進む
+         （タイピングゲーム標準の曖昧マッチ）。
+         候補リストの先頭が標準（ヘボン式）綴りで、表示の既定に使う。
+      ==================================================== */
+      var ROMAJI_MAP = {
+        "あ": ["a"], "い": ["i"], "う": ["u"], "え": ["e"], "お": ["o"],
+        "か": ["ka"], "き": ["ki"], "く": ["ku"], "け": ["ke"], "こ": ["ko"],
+        "さ": ["sa"], "し": ["shi", "si"], "す": ["su"], "せ": ["se"], "そ": ["so"],
+        "た": ["ta"], "ち": ["chi", "ti"], "つ": ["tsu", "tu"], "て": ["te"], "と": ["to"],
+        "な": ["na"], "に": ["ni"], "ぬ": ["nu"], "ね": ["ne"], "の": ["no"],
+        "は": ["ha"], "ひ": ["hi"], "ふ": ["fu", "hu"], "へ": ["he"], "ほ": ["ho"],
+        "ま": ["ma"], "み": ["mi"], "む": ["mu"], "め": ["me"], "も": ["mo"],
+        "や": ["ya"], "ゆ": ["yu"], "よ": ["yo"],
+        "ら": ["ra"], "り": ["ri"], "る": ["ru"], "れ": ["re"], "ろ": ["ro"],
+        "わ": ["wa"], "を": ["wo", "o"],
+        "が": ["ga"], "ぎ": ["gi"], "ぐ": ["gu"], "げ": ["ge"], "ご": ["go"],
+        "ざ": ["za"], "じ": ["ji", "zi"], "ず": ["zu"], "ぜ": ["ze"], "ぞ": ["zo"],
+        "だ": ["da"], "ぢ": ["di", "ji"], "づ": ["du", "zu"], "で": ["de"], "ど": ["do"],
+        "ば": ["ba"], "び": ["bi"], "ぶ": ["bu"], "べ": ["be"], "ぼ": ["bo"],
+        "ぱ": ["pa"], "ぴ": ["pi"], "ぷ": ["pu"], "ぺ": ["pe"], "ぽ": ["po"],
+        "ぁ": ["xa", "la"], "ぃ": ["xi", "li"], "ぅ": ["xu", "lu"], "ぇ": ["xe", "le"], "ぉ": ["xo", "lo"],
+        "ゃ": ["xya", "lya"], "ゅ": ["xyu", "lyu"], "ょ": ["xyo", "lyo"], "ゎ": ["xwa", "lwa"],
+        "ー": ["-"],
+        "きゃ": ["kya"], "きゅ": ["kyu"], "きょ": ["kyo"],
+        "しゃ": ["sha", "sya"], "しゅ": ["shu", "syu"], "しょ": ["sho", "syo"], "しぇ": ["she", "sye"],
+        "ちゃ": ["cha", "tya", "cya"], "ちゅ": ["chu", "tyu", "cyu"], "ちょ": ["cho", "tyo", "cyo"], "ちぇ": ["che", "tye", "cye"],
+        "にゃ": ["nya"], "にゅ": ["nyu"], "にょ": ["nyo"],
+        "ひゃ": ["hya"], "ひゅ": ["hyu"], "ひょ": ["hyo"],
+        "みゃ": ["mya"], "みゅ": ["myu"], "みょ": ["myo"],
+        "りゃ": ["rya"], "りゅ": ["ryu"], "りょ": ["ryo"],
+        "ぎゃ": ["gya"], "ぎゅ": ["gyu"], "ぎょ": ["gyo"],
+        "じゃ": ["ja", "jya", "zya"], "じゅ": ["ju", "jyu", "zyu"], "じょ": ["jo", "jyo", "zyo"], "じぇ": ["je", "jye", "zye"],
+        "ぢゃ": ["dya"], "ぢゅ": ["dyu"], "ぢょ": ["dyo"],
+        "びゃ": ["bya"], "びゅ": ["byu"], "びょ": ["byo"],
+        "ぴゃ": ["pya"], "ぴゅ": ["pyu"], "ぴょ": ["pyo"],
+        "ふぁ": ["fa"], "ふぃ": ["fi"], "ふぇ": ["fe"], "ふぉ": ["fo"],
+        "てぃ": ["ti"], "でぃ": ["di"], "とぅ": ["tu"], "どぅ": ["du"],
+        "うぃ": ["wi"], "うぇ": ["we"], "うぉ": ["wo"]
+      };
+      var SMALL_KANA = "ぁぃぅぇぉゃゅょゎ";
+      function toHiragana(s) {
+        return s.split("").map(function (ch) {
+          var c = ch.charCodeAt(0);
+          if (c >= 0x30A1 && c <= 0x30F6) return String.fromCharCode(c - 0x60);
+          return ch;
+        }).join("");
+      }
+      /* 日本語文 → かな単位の配列。拗音など小さいかなは前の字と1単位にする */
+      function parseKana(jp) {
+        var s = toHiragana(jp), units = [];
+        for (var i = 0; i < s.length; i++) {
+          var ch = s[i];
+          if (ch === "っ") { units.push({ kana: "っ", sokuon: true }); continue; }
+          if (i + 1 < s.length && SMALL_KANA.indexOf(s[i + 1]) >= 0 && SMALL_KANA.indexOf(ch) < 0 && ch !== "ん" && ch !== "ー") {
+            units.push({ kana: ch + s[i + 1] });
+            i++;
+            continue;
+          }
+          units.push({ kana: ch });
+        }
+        return units;
+      }
+      function baseCandidates(u) {
+        var m = ROMAJI_MAP[u.kana];
+        if (m) return m.slice();
+        if (u.kana.length === 2) {
+          /* マップに無い拗音は「前の字の子音＋小さい字の音」で合成する */
+          var base = ROMAJI_MAP[u.kana.charAt(0)], small = ROMAJI_MAP[u.kana.charAt(1)], out = [];
+          if (base && small) {
+            base.forEach(function (b) {
+              small.forEach(function (sm) { out.push(b.replace(/[aiueo]$/, "") + sm.substring(1)); });
+            });
+          }
+          return out;
+        }
+        return [];
+      }
+      /* 文脈で変わる候補（ん・っ・ー）も含めた、その単位の全候補 */
+      function candidatesFor(units, idx) {
+        var u = units[idx];
+        if (u.sokuon) {
+          var firsts = [], seen = {};
+          var next = units[idx + 1];
+          if (next && !next.sokuon && next.kana !== "ん") {
+            baseCandidates(next).forEach(function (cand) {
+              var f = cand.charAt(0);
+              if ("bcdfghjklmnpqrstvwxyz".indexOf(f) >= 0 && !seen[f]) { seen[f] = 1; firsts.push(f); }
+            });
+          }
+          return firsts.concat(["xtsu", "xtu", "ltsu", "ltu"]);
+        }
+        if (u.kana === "ん") {
+          var nxt = units[idx + 1];
+          if (!nxt) return ["n", "nn"]; /* 文末のんは n 1回で確定 */
+          var nFirsts = (nxt.sokuon || nxt.kana === "ん") ? ["x"] : baseCandidates(nxt).map(function (c) { return c.charAt(0); });
+          /* 次が母音・や行・な行のときは nn が必須（通常ルール）。
+             「を（wo/o）」のように子音始まりの綴りを持つ字は n 1つでも通す */
+          var needNN = nFirsts.length > 0 && nFirsts.every(function (f) { return "aiueoyn".indexOf(f) >= 0; });
+          return needNN ? ["nn"] : ["n", "nn"];
+        }
+        if (u.kana === "ー") {
+          var cands = ["-"];
+          var prev = units[idx - 1];
+          if (prev && !prev.sokuon && prev.kana !== "ん" && prev.kana !== "ー") {
+            var pc = baseCandidates(prev);
+            if (pc.length) {
+              var last = pc[0].charAt(pc[0].length - 1);
+              if ("aiueo".indexOf(last) >= 0) cands.push(last); /* 直前の母音の繰り返し（例：かれー = karee）も可 */
+            }
+          }
+          return cands;
+        }
+        return baseCandidates(u);
+      }
+      /* 表示用の標準綴り（かがみん側の ro と一致させる） */
+      function canonicalRomaji(units, idx) {
+        var u = units[idx];
+        if (u.kana === "ん") {
+          /* 次が母音・や行・な行のときは nn が必須（candidatesFor と同じ規則）。
+             標準綴りも nn にしないと、そのまま打っても通らない */
+          var nxt = units[idx + 1];
+          if (!nxt) return "n";
+          var nFirsts = (nxt.sokuon || nxt.kana === "ん") ? ["x"] : baseCandidates(nxt).map(function (c) { return c.charAt(0); });
+          var needNN = nFirsts.length > 0 && nFirsts.every(function (f) { return "aiueoyn".indexOf(f) >= 0; });
+          return needNN ? "nn" : "n";
+        }
+        if (u.sokuon) {
+          var next = units[idx + 1];
+          return next ? canonicalRomaji(units, idx + 1).charAt(0) : "xtsu";
+        }
+        var c = baseCandidates(u);
+        return c.length ? c[0] : "";
+      }
+
+      /* 入力マッチャ：解釈の候補（states）を並行して持ち、どの解釈でも
+         続くキーならミスにしない。特に「ん」の n は nn の途中とも
+         次のかなの始まりとも取れるため、複数解釈の併走が必要になる。
+         打ち込まれた文字列そのものは typedStr にそのまま積む。 */
+      var matcher = { units: [], states: [{ idx: 0, buffer: "" }], typedStr: "" };
+      function resetMatcher() { matcher.states = [{ idx: 0, buffer: "" }]; matcher.typedStr = ""; }
+      function matcherTyped() { return matcher.typedStr; }
+      function matcherDone() { return matcher.states.some(function (s) { return s.idx >= matcher.units.length; }); }
+      function bestState() {
+        var best = matcher.states[0];
+        matcher.states.forEach(function (s) {
+          if (s.idx > best.idx || (s.idx === best.idx && s.buffer.length > best.buffer.length)) best = s;
+        });
+        return best;
+      }
+      /* 1つの解釈に1打鍵を食わせ、遷移先を out に積む */
+      function stepState(st, c, out) {
+        var units = matcher.units;
+        if (st.idx >= units.length) return;
+        var u = units[st.idx];
+        var cands = candidatesFor(units, st.idx);
+        if (u.kana === "ん" && st.buffer === "n") {
+          /* 保留中の n：nn として確定する道と、n 1つで確定して
+             このキーを次のかなで使う道の両方を残す */
+          if (c === "n" && cands.indexOf("nn") >= 0) out.push({ idx: st.idx + 1, buffer: "" });
+          if (cands.indexOf("n") >= 0) stepState({ idx: st.idx + 1, buffer: "" }, c, out);
+          return;
+        }
+        var nb = st.buffer + c;
+        var matching = cands.filter(function (x) { return x.indexOf(nb) === 0; });
+        if (!matching.length) return;
+        if (matching.indexOf(nb) >= 0) {
+          var hasLonger = matching.some(function (x) { return x.length > nb.length; });
+          var isLast = st.idx === units.length - 1;
+          if (!hasLonger || (isLast && u.kana === "ん")) out.push({ idx: st.idx + 1, buffer: "" });
+          else out.push({ idx: st.idx, buffer: nb }); /* 「ん」の n など、長い候補が残る場合は保留 */
+        } else {
+          out.push({ idx: st.idx, buffer: nb });
+        }
+      }
+      /* 1打鍵を食わせる。どの解釈でも続くキーなら true、続かないキーなら false（ミス） */
+      function feedChar(c) {
+        if (matcherDone()) return false;
+        var out = [];
+        matcher.states.forEach(function (st) { stepState(st, c, out); });
+        if (!out.length) return false;
+        var seen = {}, states = [];
+        out.forEach(function (s) {
+          var k = s.idx + "|" + s.buffer;
+          if (!seen[k]) { seen[k] = 1; states.push(s); }
+        });
+        matcher.states = states;
+        matcher.typedStr += c;
+        return true;
+      }
+      function matcherProgress() {
+        var total = matcher.units.length;
+        if (!total) return 0;
+        var best = 0;
+        matcher.states.forEach(function (st) {
+          var f = st.idx / total;
+          if (st.buffer && st.idx < total) {
+            var cands = candidatesFor(matcher.units, st.idx).filter(function (x) { return x.indexOf(st.buffer) === 0; });
+            if (cands.length) f += (st.buffer.length / cands[0].length) / total;
+          }
+          if (f > best) best = f;
+        });
+        return Math.min(1, best);
+      }
+      /* ===ROMAJI-ENGINE-END=== */
+
+      /* お題の標準ローマ字（かがみん側の進捗・表示用）は読みから自動生成する */
+      SENTENCES.forEach(function (s) {
+        var units = parseKana(s.jp);
+        s.ro = units.map(function (_, i) { return canonicalRomaji(units, i); }).join("");
+      });
+
+      /* ================= 文の描画 ================= */
+      /* 表示文（漢字＋ふりがな）のセグメント要素と、各セグメント末尾までの累計単位数 */
+      var sentenceSegEls = [], sentenceSegCum = [];
+      function renderSentenceDisplay() {
+        var box = $("sentenceJp");
+        box.innerHTML = "";
+        sentenceSegEls = []; sentenceSegCum = [];
+        var cum = 0;
+        state.sentence.d.forEach(function (seg) {
+          var span = document.createElement("span");
+          span.className = "seg";
+          if (seg[0] === seg[1]) {
+            span.textContent = seg[0];
+          } else {
+            var ruby = document.createElement("ruby");
+            ruby.appendChild(document.createTextNode(seg[0]));
+            var rt = document.createElement("rt");
+            rt.textContent = seg[1];
+            ruby.appendChild(rt);
+            span.appendChild(ruby);
+          }
+          box.appendChild(span);
+          sentenceSegEls.push(span);
+          cum += parseKana(seg[1]).length;
+          sentenceSegCum.push(cum);
+        });
+        updateSegProgress();
+      }
+      /* 読みベースの進捗を表示文側にも反映：打ち終わったセグメントは色付け、
+         今打っているセグメントには下線を引く */
+      function updateSegProgress() {
+        if (!sentenceSegEls.length) return;
+        var doneUnits = matcherDone() ? matcher.units.length : bestState().idx;
+        var prev = 0;
+        sentenceSegEls.forEach(function (el, i) {
+          var end = sentenceSegCum[i];
+          el.classList.toggle("done", doneUnits >= end);
+          el.classList.toggle("current", doneUnits >= prev && doneUnits < end);
+          prev = end;
+        });
+      }
+      function renderSentence() {
+        matcher.units = parseKana(state.sentence.jp);
+        resetMatcher();
+        renderSentenceDisplay();
+        $("fillYou").style.width = "0%";
+        $("fillKag").style.width = "0%";
+        $("kagTyped").textContent = "";
+        renderRomajiDisplay();
+      }
+      /* 入力済み部分はユーザが実際に打った綴りで表示し、残りは標準綴りで見せる */
+      function renderRomajiDisplay() {
+        var box = $("sentenceRomaji");
+        box.innerHTML = "";
+        var typed = matcherTyped();
+        var disp = typed;
+        if (!matcherDone()) {
+          var st = bestState();
+          var cands = candidatesFor(matcher.units, st.idx).filter(function (x) { return x.indexOf(st.buffer) === 0; });
+          var cand = cands.length ? cands[0] : "";
+          disp += cand.slice(st.buffer.length);
+          for (var i = st.idx + 1; i < matcher.units.length; i++) disp += canonicalRomaji(matcher.units, i);
+        }
+        disp.split("").forEach(function (ch, i) {
+          var s = document.createElement("span");
+          s.className = "ch" + (i < typed.length ? " done-you" : (i === typed.length ? " current" : ""));
+          s.textContent = ch === " " ? "␣" : ch;
+          box.appendChild(s);
+        });
+        $("fillYou").style.width = (matcherProgress() * 100) + "%";
+        updateSegProgress();
+      }
+      /* renderRomajiDisplay と同じ組み立てで、表示用ローマ字文字列だけを返す
+         （詳細表示でラウンド記録に残すため） */
+      function currentDispString() {
+        var typed = matcherTyped();
+        var disp = typed;
+        if (!matcherDone()) {
+          var st = bestState();
+          var cands = candidatesFor(matcher.units, st.idx).filter(function (x) { return x.indexOf(st.buffer) === 0; });
+          var cand = cands.length ? cands[0] : "";
+          disp += cand.slice(st.buffer.length);
+          for (var i = st.idx + 1; i < matcher.units.length; i++) disp += canonicalRomaji(matcher.units, i);
+        }
+        return disp;
+      }
+
+      function pickSentence() {
+        /* 完全ランダム：レベル帯で絞らず全400種類から一様抽選する。
+           直前と同じ文が連続で出るのだけは避ける */
+        var s;
+        do { s = SENTENCES[Math.floor(Math.random() * SENTENCES.length)]; } while (SENTENCES.length > 1 && s.ro === state.lastSentenceRo);
+        state.lastSentenceRo = s.ro;
+        return s;
+      }
+
+      /* ================= ラウンド進行 ================= */
+      var battleStage = $("battleStage");
+      var bubble = battleStage.querySelector(".bubble");
+      var bubbleTimer = null;
+      function showBubble(text, kind, ms) {
+        bubble.textContent = text;
+        bubble.className = "bubble show " + (kind || "");
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(function () { bubble.className = "bubble"; }, ms || 1000);
+      }
+      /* ================= 勝ち・負けの文（各10種類） =================
+         ラウンドごとの吹き出しと、結果画面のかがみんのコメント。
+         どちらも表示のたびにランダムで1つ選ぶ */
+      function pickLine(lines) { return lines[Math.floor(Math.random() * lines.length)]; }
+      /* ラウンド：あなたがポイントを取った時（かがみんの悔しがり） */
+      var ROUND_WIN_BUBBLES = [
+        "うわあ…！",
+        "ま、まさか…！",
+        "はやっ…！",
+        "うそ、もう打ち終わったの…？",
+        "ぐぬぬ…！",
+        "ちょっと待ってよ…！",
+        "目が追いつかない…！",
+        "や、やるじゃない…",
+        "次は負けないんだから…！",
+        "ミスったのが痛かった…"
+      ];
+      /* ラウンド：かがみんがポイントを取った時（かがみんのどや） */
+      var ROUND_LOSE_BUBBLES = [
+        "どやっ",
+        "ふふん♪",
+        "まだまだね",
+        "私の勝ち♪",
+        "見えた？ 今の速さ",
+        "ついて来れてる？",
+        "ほら、置いてくわよ",
+        "余裕♪ 余裕♪",
+        "この調子！",
+        "あんたもやるけど、私が上♪"
+      ];
+      /* 結果：あなたの勝ち（かがみんの負け惜しみと本音） */
+      var WIN_COMMENTS = [
+        "やられたわね…。でも次はレベル上げてくるから、覚悟しなさい。",
+        "完敗…。その指、どうなってるのよ。ちょっとだけ、ほんとにちょっとだけ尊敬したわ。",
+        "まさか私が負けるなんて…。でも、負けは負け。あんたの勝ちよ、おめでとう。",
+        "ぐっ…！ あと少しだったのに。次は絶対に取り返すんだから！",
+        "その速さ、本物ね。練習の成果が出たってわけ。……私も負けてられないわ。",
+        "はぁ…やられた。でもね、次に会うときはもっと速くなってるから。楽しみにしてなさい。",
+        "ミスしたところで止まってる場合じゃなかったわね。あんた、隙を逃さないのね。",
+        "負けたのは悔しいけど、いい勝負だったわ。……ありがと、楽しかった。",
+        "そんなに速く打てるなら、検定でも受けてみたら？ 冗談じゃなく、通用すると思うわよ。",
+        "今日のところはあんたの勝ち。でも勝負はまだ終わってないわよ。また挑戦してきなさい。"
+      ];
+      /* 結果：かがみんの勝ち（かがみんの勝ち誇りと励まし） */
+      var LOSE_COMMENTS = [
+        "ふふん、このレベルで負けるなんて。……まあ、練習あるのみよ。もう一戦どう？",
+        "いい勝負だったわよ。その速さは本物。でも今日のかがみんは止まらなかったの。",
+        "どう？ 私のタイピング、速かったでしょ。あんたもなかなかだったけどね。",
+        "あと一歩だったわね。その悔しさが次につながるのよ。ほら、もう一戦。",
+        "ふふ、私の勝ち♪ でも油断してたわけじゃないわよ。あんた、けっこう追い上げてきたし。",
+        "まだまだ私には勝てないわよ。……なんて、ちょっとドキドキしたのは内緒ね。",
+        "練習すればもっと速くなるわ。焦らず、正確に。それが結局いちばんの近道よ。",
+        "負けちゃったわね。でもミスが減れば、次はわからないわよ？ リベンジ、待ってる。",
+        "私だって毎日打ってるんだから、このくらいは当然よ。次はレベル下げて出直す？",
+        "いい勝負をありがとう。あんたとなら、また戦いたいって思えるわ。……ほんの少しだけね。"
+      ];
+      /* 入力中は typing-a / typing-b を交互表示して指が動いているように見せる */
+      var typingTimer = null, typingFlip = false, kagStalledNow = false;
+      function startTypingAnim() {
+        stopTypingAnim();
+        typingFlip = false;
+        showPose(battleStage, "typing-a");
+        typingTimer = setInterval(function () {
+          typingFlip = !typingFlip;
+          showPose(battleStage, typingFlip ? "typing-b" : "typing-a");
+        }, 150);
+      }
+      function stopTypingAnim() {
+        if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+      }
+      function setFace(kind) { /* kind: "" | "lose" | "win" */
+        stopTypingAnim();
+        battleStage.classList.remove("react-lose", "react-win");
+        if (kind === "lose") { battleStage.classList.add("react-lose"); showPose(battleStage, "xeyes"); }
+        else if (kind === "win") { battleStage.classList.add("react-win"); showPose(battleStage, "smug"); }
+        else showPose(battleStage, "standby");
+      }
+
+      function startMatch() {
+        state.scoreYou = 0; state.scoreKag = 0; state.round = 0;
+        state.totalKeys = 0; state.totalMiss = 0; state.roundTimes = []; state.winLens = [];
+        state.keyStats = {}; state.roundMissMarks = []; state.roundRecords = [];
+        state.streak = 0; state.maxStreak = 0;
+        state.lastSentenceRo = "";
+        showScreen("battle");
+        renderScore();
+        nextRound(true);
+      }
+
+      /* かがみんの「読む時間」：文が表示された瞬間には打ち出さず、
+         文の長さやレベルによらず 0.3〜0.7秒だけ待ってから打ち始める */
+      function computeKagReadingMs(roLen) {
+        return Math.round(300 + Math.random() * 400); /* 300〜700ms */
+      }
+
+      function nextRound(withCountdown) {
+        state.round++;
+        state.roundOver = false;
+        state.racing = false;
+        state.sentence = pickSentence();
+        state.kagPos = 0;
+        /* お題が決まったこの瞬間から、かがみんの「読む時間」が始まる。
+           カウントダウン中も読んでいる扱いになるので、初回だけ
+           二重に待たされることはない */
+        state.kagReadingMs = computeKagReadingMs(state.sentence.ro.length);
+        state.kagReadyAt = Date.now() + state.kagReadingMs;
+        state.kagHasStarted = false;
+        state.kagStallUntil = 0;
+        state.kagDeadlines = [];
+        state.kagDurations = [];
+        state.kagActiveMs = 0;
+        state.kagLastNow = 0;
+        state.roundKeys = 0;
+        state.roundMiss = 0;
+        state.roundMissMarks = [];
+        renderScore();
+        renderSentence();
+        setFace("");
+        $("kagTyped").innerHTML = '<span class="reading">かがみん: お題を読んでる…</span>';
+        battleStage.classList.remove("stalled");
+        $("roundBanner").textContent = "";
+        $("roundBanner").className = "round-banner";
+        $("missInfo").textContent = "ミス 0";
+        $("speedInfo").textContent = "";
+        display.classList.add("idle");
+        displayHint = "よーい…";
+        renderTypeDisplay();
+        function beginRace() {
+          state.racing = true;
+          state.roundStartAt = Date.now();
+          display.classList.remove("idle");
+          displayHint = "そのまま打って！";
+          renderTypeDisplay();
+          /* ボタンにフォーカスが残っていると、対決中のSpace/Enterが
+             ボタンの再押しになってしまうので外しておく */
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          startKagamin();
+        }
+        /* 対決開始時のみカウントダウン（約3秒）を出す。
+           2ラウンド目以降は待機なしで即スタートする */
+        if (withCountdown) countdown(beginRace);
+        else beginRace();
+      }
+
+      function countdown(done) {
+        var cd = $("countdown"), num = $("countdownNum");
+        var seq = ["3", "2", "1", "GO!"];
+        var i = 0;
+        cd.classList.add("show");
+        num.textContent = seq[0];
+        beep(440, 0.07, "sine", 0.04);
+        var t = setInterval(function () {
+          i++;
+          if (i >= seq.length) {
+            clearInterval(t);
+            cd.classList.remove("show");
+            done();
+            return;
+          }
+          num.textContent = seq[i];
+          beep(seq[i] === "GO!" ? 880 : 440, 0.07, "sine", 0.04);
+        }, 620);
+      }
+
+      /* かがみんのペース配分：文が始まる時に、かな単位ごとに
+         ランダムな「重み」を決め、合計が「ローマ字文字数 ÷ cps」の
+         目安時間に収まるよう正規化して割り振る。
+         例：rasubegasu を3秒で打つ場合、各文字が一律0.3秒ではなく、
+         速い文字・遅い文字が混ざるが、文全体では約3秒に収まる。
+         レベルの平均速度（cps）自体は変えない。 */
+      function randomPaceFactor() {
+        /* 対数正規分布（Box-Mullerで正規乱数を作り指数化）。
+           中央値1のままばらつきを持たせ、速い区間と遅い区間を作る。
+           極端な値で1文字に時間が寄りすぎないよう 0.2〜3.5 に収める */
+        var u1 = Math.random() || 1e-9;
+        var u2 = Math.random();
+        var z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        var f = Math.exp(z * 0.75);
+        return Math.min(3.5, Math.max(0.2, f));
+      }
+      function buildKagSchedule() {
+        var lv = LEVELS[state.level];
+        var roLen = state.sentence.ro.length;
+        var totalMs = (roLen / lv.cps) * 1000;
+        var units = parseKana(state.sentence.jp);
+        var unitRoLens = [], sumUnitRo = 0, i;
+        for (i = 0; i < units.length; i++) {
+          var rl = canonicalRomaji(units, i).length || 1;
+          unitRoLens.push(rl);
+          sumUnitRo += rl;
+        }
+        var durations = []; /* ローマ字1文字ごとの所要時間（ms） */
+        if (sumUnitRo === roLen && unitRoLens.length) {
+          /* かな単位で重みを決める：重み = そのかなのローマ字長 × ランダム係数 */
+          var weights = [], weightSum = 0;
+          for (i = 0; i < units.length; i++) {
+            var w = unitRoLens[i] * randomPaceFactor();
+            weights.push(w); weightSum += w;
+          }
+          for (i = 0; i < units.length; i++) {
+            var unitDur = totalMs * weights[i] / weightSum;
+            var perChar = unitDur / unitRoLens[i];
+            for (var k = 0; k < unitRoLens[i]; k++) durations.push(perChar);
+          }
+        } else {
+          /* かな分解とローマ字長が合わない場合の保険：ローマ字単位で割り振る */
+          var ws = [], wsSum = 0;
+          for (i = 0; i < roLen; i++) { var w2 = randomPaceFactor(); ws.push(w2); wsSum += w2; }
+          for (i = 0; i < roLen; i++) durations.push(totalMs * ws[i] / wsSum);
+        }
+        var deadlines = [], acc = 0;
+        for (i = 0; i < durations.length; i++) { acc += durations[i]; deadlines.push(acc); }
+        if (deadlines.length) deadlines[deadlines.length - 1] = totalMs;
+        state.kagDurations = durations;
+        state.kagDeadlines = deadlines;
+        state.kagActiveMs = 0;
+      }
+      function kagPosFromActiveMs(activeMs) {
+        var deadlines = state.kagDeadlines, durations = state.kagDurations;
+        if (!deadlines || !deadlines.length) return state.kagPos;
+        if (activeMs <= 0) return 0;
+        if (activeMs >= deadlines[deadlines.length - 1]) return deadlines.length;
+        for (var i = 0; i < deadlines.length; i++) {
+          if (activeMs < deadlines[i]) {
+            var prev = i === 0 ? 0 : deadlines[i - 1];
+            var dur = durations[i] || (deadlines[i] - prev);
+            return dur > 0 ? i + (activeMs - prev) / dur : i + 1;
+          }
+        }
+        return deadlines.length;
+      }
+
+      /* かがみんのタイピング：まず「読む時間」だけ待ってから、
+         文ごとに決めた可変ペースで進み、ランダムにつまずく */
+      function startKagamin() {
+        var lv = LEVELS[state.level];
+        clearInterval(state.kagTimer);
+        kagStalledNow = false;
+        buildKagSchedule();
+        state.kagLastNow = Date.now();
+        /* 読み終えていない間はタイピングポーズにしない（待機ポーズのまま） */
+        if (Date.now() >= state.kagReadyAt) {
+          state.kagHasStarted = true;
+          startTypingAnim();
+        } else {
+          stopTypingAnim();
+          showPose(battleStage, "standby");
+          $("kagTyped").innerHTML = '<span class="reading">かがみん: お題を読んでる…</span>';
+        }
+        state.kagTimer = setInterval(function () {
+          if (!state.racing || state.roundOver) return;
+          var now = Date.now();
+          var len = state.sentence.ro.length;
+          if (now < state.kagReadyAt) {
+            /* 読む時間：ペースの時計を進めず、進捗バーも動かさない。
+               ユーザーはこの間も自由に打ち始められる（読むのが速い方が先行する） */
+            state.kagLastNow = now;
+            state.kagActiveMs = 0;
+            state.kagPos = 0;
+            $("fillKag").style.width = "0%";
+            $("kagTyped").innerHTML = '<span class="reading">かがみん: お題を読んでる…</span>';
+            return;
+          }
+          if (!state.kagHasStarted) {
+            /* 読み終えた瞬間：ここから初めて指が動き出す */
+            state.kagHasStarted = true;
+            state.kagLastNow = now;
+            startTypingAnim();
+          }
+          if (now < state.kagStallUntil) {
+            /* つまずき中はペースの時計も止める：経過時間に加算しない */
+            state.kagLastNow = now;
+            $("kagTyped").innerHTML = '<span class="stall">あっ…まちがえた…</span>';
+            return;
+          }
+          var delta = state.kagLastNow ? (now - state.kagLastNow) : 100;
+          if (delta < 0) delta = 0;
+          if (delta > 1000) delta = 1000;
+          state.kagLastNow = now;
+          if (kagStalledNow) { /* つまずきから復帰したら指の動きを再開 */
+            kagStalledNow = false;
+            battleStage.classList.remove("stalled");
+            startTypingAnim();
+          }
+          /* つまずき判定：failは「1秒あたりの発生率」→ 100ms刻みに換算 */
+          if (Math.random() < lv.fail * 0.1) {
+            /* クールダウン（停止時間）はミスのたびにランダム：
+               0.2秒より長く、従来の停止時間の上限1.3秒（=450+850ms）未満 */
+            state.kagStallUntil = now + 201 + Math.random() * 1098;
+            /* つまずきは止まるだけ：入力済み文字は減らさない */
+            kagStalledNow = true;
+            stopTypingAnim(); /* つまずき中は指を止める */
+            battleStage.classList.add("stalled");
+            $("kagTyped").innerHTML = '<span class="stall">あっ…まちがえた…</span>';
+            updateKagBar();
+            return;
+          }
+          state.kagActiveMs += delta;
+          state.kagPos = Math.min(len, kagPosFromActiveMs(state.kagActiveMs));
+          updateKagBar();
+          if (state.kagPos >= len) finishRound("kag");
+        }, 100);
+      }
+      function updateKagBar() {
+        var len = state.sentence.ro.length;
+        var pos = Math.floor(state.kagPos);
+        $("fillKag").style.width = (pos / len * 100) + "%";
+        $("kagTyped").textContent = "かがみん: " + state.sentence.ro.slice(0, pos) + "▌";
+      }
+
+      /* ================= あなたの入力 ================= */
+      /* 全角→半角の正規化：IMEを切り替え忘れて全角のまま打っても
+         ミス扱いにせず、そのまま照合できるようにする。
+         全角英数字・記号（U+FF01〜U+FF5E）→半角（U+0021〜U+007E）、
+         全角スペース（U+3000）→半角スペース、
+         長音符（U+30FC／U+FF70）→半角ハイフン（ローマ字の「ー」表記）。
+         適用はユーザー入力だけ。かがみん側・進捗・集計には触れない */
+      function normalizeFullWidth(str) {
+        return str.replace(/[！-～　ーｰ]/g, function (ch) {
+          if (ch === "　") return " ";
+          if (ch === "ー" || ch === "ｰ") return "-";
+          return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+        });
+      }
+      /* かな→ローマ字変換：IMEをオンにしたまま打つと、打鍵はローマ字の
+         まま届かず「にく」のようなかな文字列に変換されて入力欄へ届く
+         （母音がかなに吸収される）。そこで、届いたかなをお題生成と
+         まったく同じ規則（parseKana＋canonicalRomaji）で標準ローマ字に
+         戻してから照合する。変換中の未確定分は末尾にローマ字のまま
+         残ることがあるので、かなの連続部分だけを変換し、ローマ字部分は
+         そのまま通す。末尾の「っ」は次の字が来るまで綴りが決まらない
+         ため、確定を次の入力に譲る（保留にする） */
+      function kanaToRomaji(str) {
+        if (!/[ぁ-ゖァ-ヶー]/.test(str)) return str;
+        var out = "", run = "";
+        function flush() {
+          if (!run) return;
+          var us = parseKana(run);
+          for (var i = 0; i < us.length; i++) {
+            if (us[i].sokuon && i === us.length - 1) continue; /* 末尾のっは保留 */
+            out += canonicalRomaji(us, i);
+          }
+          run = "";
+        }
+        for (var i = 0; i < str.length; i++) {
+          var ch = str[i];
+          if (/[ぁ-ゖァ-ヶー]/.test(ch)) run += ch;
+          else { flush(); out += ch; }
+        }
+        flush();
+        return out;
+      }
+      /* ================= あなたの入力（keydown方式） =================
+         入力欄（テキストフィールド）は置かない。対決中は document の
+         keydown で1打鍵ずつ受け取り、その場でマッチャに食わせて
+         正誤判定と進捗更新を行う。編集可能な要素がフォーカスを
+         持たないため、IMEの変換セッション自体が発生せず、変換候補
+         ウィンドウも確定操作も存在しない。表示専用ボックスには
+         打った文字を映すだけ。
+         保険は残す：環境によって打鍵が全角（ａ）や、かな1文字で
+         届いた場合は、従来どおり normalizeFullWidth / kanaToRomaji で
+         ローマ字に戻してから判定する */
+      var display = $("typeDisplay");
+      var displayText = $("typeDisplayText");
+      var displayHint = "カウントダウン後にそのまま打って";
+      function renderTypeDisplay() {
+        var t = matcherTyped();
+        if (t) { displayText.textContent = t; displayText.classList.remove("hint"); }
+        else { displayText.textContent = displayHint; displayText.classList.add("hint"); }
+      }
+      function registerMiss(m) {
+        state.totalMiss += m;
+        state.roundMiss = (state.roundMiss || 0) + m;
+        display.classList.remove("miss"); void display.offsetWidth; display.classList.add("miss");
+        beep(160, 0.07, "square", 0.04);
+        $("missInfo").textContent = "ミス " + (state.roundMiss || 0) + "（累計 " + state.totalMiss + "）";
+      }
+      /* 照合後の共通処理：ミス・打鍵数の集計、表示更新、打ち切り判定。
+         accDelta は「今回新たに正解した打鍵数」、mis は「今回のミス数」 */
+      function afterFeed(accDelta, mis) {
+        if (mis > 0) registerMiss(mis);
+        if (accDelta > 0) { state.totalKeys += accDelta; beep(980, 0.02, "sine", 0.012); }
+        state.roundKeys = matcherTyped().length;
+        renderRomajiDisplay();
+        renderTypeDisplay();
+        var elapsed = (Date.now() - state.roundStartAt) / 1000;
+        if (elapsed > 0.5 && matcherTyped().length) $("speedInfo").textContent = "現在 " + (matcherTyped().length / elapsed).toFixed(1) + " 打鍵/秒";
+        if (matcherDone()) finishRound("you");
+      }
+      /* 1打鍵分の文字列を正規化してマッチャへ。かな1文字が届いた場合は
+         ローマ字が複数文字に展開されることがあるので、展開後の文字列を
+         1文字ずつ食わせる */
+      /* 次に打つべき文字（表示に使っている標準綴り基準の先頭候補）。
+         苦手キーの集計に使う。解釈が複数ある時は表示と同じ先頭候補で代表させる */
+      function expectedNextChar() {
+        if (matcherDone() || !matcher.units.length) return null;
+        var st = bestState();
+        if (st.idx >= matcher.units.length) return null;
+        var cands = candidatesFor(matcher.units, st.idx).filter(function (x) { return x.indexOf(st.buffer) === 0; });
+        if (!cands.length) return null;
+        var rest = cands[0].slice(st.buffer.length);
+        return rest ? rest.charAt(0) : null;
+      }
+      function feedKey(raw) {
+        var s = kanaToRomaji(normalizeFullWidth(raw).toLowerCase());
+        var accepted = 0, misses = 0;
+        for (var i = 0; i < s.length; i++) {
+          var exp = expectedNextChar();
+          var ok = feedChar(s[i]);
+          if (exp) {
+            var ks = state.keyStats[exp] || (state.keyStats[exp] = { att: 0, miss: 0 });
+            ks.att++;
+            if (!ok) ks.miss++;
+          }
+          if (ok) {
+            accepted++;
+            state.streak++;
+            if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+          } else {
+            misses++;
+            state.streak = 0;
+            if (exp) state.roundMissMarks.push({ pos: matcherTyped().length, expected: exp });
+          }
+        }
+        afterFeed(accepted, misses);
+      }
+      /* Backspace：最後に正解した1文字を取り消す。マッチャに巻き戻しは
+         無いので、正解済み文字列を1文字短くして再生し直す（決定的に
+         同じ状態へ戻る）。すでに数えたミスは取り消さない */
+      function undoLastKey() {
+        var t = matcherTyped();
+        if (!t) return;
+        var nt = t.slice(0, -1);
+        resetMatcher();
+        for (var i = 0; i < nt.length; i++) feedChar(nt[i]);
+        state.roundKeys = matcherTyped().length;
+        renderRomajiDisplay();
+        renderTypeDisplay();
+      }
+      document.addEventListener("keydown", function (e) {
+        if (!state.racing || state.roundOver) return;
+        var tgt = e.target;
+        if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return; /* ショートカットは横取りしない */
+        if (e.isComposing || e.key === "Process" || e.keyCode === 229) return; /* 万一IMEが掴んでいるキーは対象外（通常は発生しない） */
+        if (e.key === "Backspace") { e.preventDefault(); undoLastKey(); return; }
+        if (e.key === "Tab" || e.key === "Enter") { e.preventDefault(); return; } /* フォーカス移動・ボタンの誤押し防止 */
+        if (e.key === " ") { e.preventDefault(); return; } /* スペースはお題に無いので無視（スクロール・ボタン押し防止） */
+        if (!e.key || e.key.length !== 1) return;
+        e.preventDefault();
+        feedKey(e.key);
+      });
+
+      /* ================= ラウンド終了 ================= */
+      function finishRound(winner) {
+        if (state.roundOver) return;
+        state.roundOver = true;
+        state.racing = false;
+        clearInterval(state.kagTimer);
+        stopTypingAnim();
+        display.classList.add("idle");
+        battleStage.classList.remove("stalled");
+        var elapsed = (Date.now() - state.roundStartAt) / 1000;
+
+        /* 詳細表示用に、このラウンドの記録を残す（勝敗どちらでも）。
+           disp は「実際に打った綴り＋残りの標準綴り」で、ミス位置は
+           その文字列のインデックスで持つ */
+        var marksAgg = {};
+        state.roundMissMarks.forEach(function (m) { marksAgg[m.pos] = (marksAgg[m.pos] || 0) + 1; });
+        state.roundRecords.push({
+          no: state.round,
+          jpText: state.sentence.d.map(function (seg) { return seg[0]; }).join(""),
+          disp: currentDispString(),
+          typedLen: matcherTyped().length,
+          winner: winner,
+          elapsed: elapsed,
+          miss: state.roundMiss || 0,
+          marks: marksAgg
+        });
+
+        if (winner === "you") {
+          state.scoreYou++;
+          state.roundTimes.push(elapsed);
+          state.winLens.push(matcherTyped().length || state.sentence.ro.length);
+          setFace("lose");
+          showBubble(pickLine(ROUND_WIN_BUBBLES), "lose", 1000);
+          $("roundBanner").textContent = "あなたのポイント！ " + elapsed.toFixed(1) + "秒で打ち切った";
+          $("roundBanner").className = "round-banner you";
+          beep(784, 0.09, "sine", 0.05); setTimeout(function () { beep(1046, 0.12, "sine", 0.05); }, 90);
+        } else {
+          state.scoreKag++;
+          setFace("win");
+          showBubble(pickLine(ROUND_LOSE_BUBBLES), "win", 1000);
+          $("roundBanner").textContent = "かがみんのポイント… 先に打ち切られた";
+          $("roundBanner").className = "round-banner kag";
+          beep(523, 0.09, "sine", 0.05); setTimeout(function () { beep(392, 0.14, "sine", 0.05); }, 90);
+        }
+        renderScore();
+
+        var matchOver = state.scoreYou >= state.targetPoints || state.scoreKag >= state.targetPoints;
+        /* リアクション（ポーズ＋吹き出し）を1秒フルに表示してから遷移する。
+           この1秒より前に次ラウンド／結果画面へは絶対に進まない。
+           1秒経過後は追加の待機なしで即遷移する */
+        setTimeout(function () {
+          setFace("");
+          bubble.className = "bubble";
+          if (matchOver) showResult();
+          else nextRound(false);
+        }, 1000);
+      }
+
+      /* ================= 結果画面 ================= */
+      function showResult() {
+        var win = state.scoreYou > state.scoreKag;
+        showScreen("result");
+        var v = $("verdictText");
+        v.textContent = win ? "あなたの勝ち！" : "かがみんの勝ち…";
+        v.className = "verdict " + (win ? "win" : "lose");
+        $("finalScore").textContent = "あなた " + state.scoreYou + " ― " + state.scoreKag + " かがみん（Lv." + state.level + "・" + state.targetPoints + "点先取）";
+        var resultStageInner = $("resultStageInner");
+        showPose(resultStageInner, win ? "lose" : "victory");
+        /* 吹き出し・「がーん」は画像に描き込み済みなので、ここでは重ねない */
+        $("resultComment").textContent = pickLine(win ? WIN_COMMENTS : LOSE_COMMENTS);
+        $("statRounds").textContent = state.round;
+        var total = state.totalKeys + state.totalMiss;
+        $("statAcc").textContent = total ? (state.totalKeys / total * 100).toFixed(1) + "%" : "―";
+        /* 平均打鍵/秒：あなたが打ち切ったラウンドの合計（文長 ÷ 所要時間） */
+        $("statKps").textContent = "―";
+        if (state.roundTimes.length && state.winLens.length === state.roundTimes.length) {
+          var k = 0, tt = 0;
+          for (var i = 0; i < state.roundTimes.length; i++) { k += state.winLens[i]; tt += state.roundTimes[i]; }
+          if (tt > 0) $("statKps").textContent = (k / tt).toFixed(1);
+        }
+        $("statLevel").textContent = "Lv." + state.level;
+        buildDetails();
+        /* 詳細は閉じた状態で出す（開くのはボタンを押した時だけ） */
+        $("detailPanel").hidden = true;
+        $("detailBtn").textContent = "詳細を開く";
+        $("detailBtn").setAttribute("aria-expanded", "false");
+      }
+
+      /* ================= 結果の詳細（画面遷移なしで開閉） ================= */
+      function escHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function dStat(v, k) {
+        return '<div class="stat"><div class="v mono">' + v + '</div><div class="k">' + k + '</div></div>';
+      }
+      function buildDetails() {
+        var recs = state.roundRecords;
+        var totalTyped = 0, totalTime = 0, wins = 0;
+        recs.forEach(function (r) {
+          totalTyped += r.typedLen;
+          totalTime += r.elapsed;
+          if (r.winner === "you") wins++;
+        });
+        var totalAtt = state.totalKeys + state.totalMiss;
+        var wpm = totalTime > 0 ? totalTyped / (totalTime / 60) : 0;
+        var kpsAll = totalTime > 0 ? totalTyped / totalTime : 0;
+
+        var html = "";
+        /* --- タイピング能力 --- */
+        html += '<div class="d-sec"><h3>タイピング能力</h3><div class="d-stats">';
+        html += dStat(totalTime > 0 ? Math.round(wpm) : "―", "WPM（打鍵/分）");
+        html += dStat(totalTime > 0 ? kpsAll.toFixed(1) : "―", "打鍵/秒（全ラウンド）");
+        html += dStat(totalAtt, "総打鍵数");
+        html += dStat(state.totalMiss, "ミス数");
+        html += dStat(totalAtt ? (state.totalKeys / totalAtt * 100).toFixed(1) + "%" : "―", "正確率");
+        html += dStat(state.maxStreak, "最大連続正解");
+        html += dStat(wins + " / " + recs.length, "取ったラウンド");
+        html += dStat(totalTime.toFixed(1) + "秒", "合計タイム");
+        html += '</div><p class="note">WPMは「正しく打った文字数 ÷ かかった分数」、つまり1分あたりの打鍵数。e-タイピング等と同じ数え方よ。全ラウンド（負けたラウンドで打った分も含む）で計算してるわ。</p></div>';
+
+        /* --- 苦手キー --- */
+        html += '<div class="d-sec"><h3>苦手キー</h3>';
+        var weak = Object.keys(state.keyStats)
+          .map(function (k) { return { key: k, att: state.keyStats[k].att, miss: state.keyStats[k].miss }; })
+          .filter(function (x) { return x.miss > 0; })
+          .sort(function (a, b) { return b.miss - a.miss || (b.miss / b.att) - (a.miss / a.att); });
+        if (!weak.length) {
+          html += '<p class="note" style="margin:0">ミスしたキーはないわ。完璧ね。</p>';
+        } else {
+          /* 色の濃さはミス回数に比例（グラデーション）。6回で最も濃く、
+             それ以上ミスしたキーがあれば最大値に合わせて広げる */
+          var denom = Math.max(6, weak[0].miss);
+          function heatPct(m) { return Math.round(10 + 90 * Math.min(1, m / denom)); }
+          function heatStyle(m) {
+            if (!m) return "";
+            var pct = heatPct(m);
+            return ' style="background:color-mix(in srgb, var(--danger) ' + pct + '%, var(--panel));border-color:color-mix(in srgb, var(--danger) ' + pct + '%, var(--line));color:' + (pct >= 70 ? "#fff" : "var(--ink)") + '"';
+          }
+          var rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+          html += '<div class="kb" aria-hidden="true">';
+          rows.forEach(function (row, ri) {
+            html += '<div class="kb-row' + (ri === 1 ? " off1" : ri === 2 ? " off2" : "") + '">';
+            row.split("").forEach(function (ch) {
+              var ks = state.keyStats[ch];
+              var m = ks ? ks.miss : 0;
+              html += '<span class="kb-key mono"' + heatStyle(m) + '>' + ch.toUpperCase() + '</span>';
+            });
+            if (ri === 0) {
+              var ksh = state.keyStats["-"];
+              var mh = ksh ? ksh.miss : 0;
+              html += '<span class="kb-key mono"' + heatStyle(mh) + '>-</span>';
+            }
+            html += '</div>';
+          });
+          html += '</div>';
+          html += '<div class="kb-legend" aria-hidden="true"><span>ミス少</span><span class="grad"></span><span>ミス多</span></div>';
+          html += '<ul class="weak-list">';
+          weak.slice(0, 5).forEach(function (x) {
+            var rate = x.att ? Math.round(x.miss / x.att * 100) : 0;
+            html += '<li><span class="wk mono"' + heatStyle(x.miss) + '>' + escHtml(x.key.toUpperCase()) + '</span>' +
+              '<span class="weak-bar"><i style="width:' + rate + '%;background:color-mix(in srgb, var(--danger) ' + heatPct(x.miss) + '%, var(--panel))"></i></span>' +
+              '<span class="wv">ミス ' + x.miss + '回 ／ ' + x.att + '打鍵中（' + rate + '%）</span></li>';
+          });
+          html += '</ul>';
+          html += '<p class="note">色と枠線の濃さはミス回数に比例してるわ（濃いほど苦手）。「次に打つべき文字」を打ち損じた回数で集計してるわ。</p>';
+        }
+        html += '</div>';
+
+        /* --- ミスしたところ（ラウンド別） --- */
+        html += '<div class="d-sec"><h3>ミスしたところ（ラウンド別）</h3>';
+        recs.forEach(function (r) {
+          var rwpm = r.elapsed > 0 && r.typedLen > 0 ? Math.round(r.typedLen / (r.elapsed / 60)) : 0;
+          html += '<div class="round-rec"><div class="rr-head">' +
+            '<span class="rr-no">R' + r.no + '</span>' +
+            '<span class="rr-res ' + (r.winner === "you" ? "you" : "kag") + '">' + (r.winner === "you" ? "あなたのポイント" : "かがみんのポイント") + '</span>' +
+            '<span>' + r.elapsed.toFixed(1) + '秒</span>' +
+            (rwpm ? '<span>WPM ' + rwpm + '</span>' : '') +
+            (r.miss > 0 ? '<span>ミス ' + r.miss + '回</span>' : '<span class="rr-ok">ミスなし</span>') +
+            '</div>';
+          html += '<div class="rr-jp">' + escHtml(r.jpText) + '</div>';
+          var ro = "";
+          for (var i = 0; i < r.disp.length; i++) {
+            var ch = r.disp.charAt(i);
+            var cnt = r.marks[i] || 0;
+            var cls = cnt ? "mm" : (i >= r.typedLen ? "rest" : "");
+            ro += '<span' + (cls ? ' class="' + cls + '"' : "") + '>' + escHtml(ch === " " ? "␣" : ch) + (cnt > 1 ? "<sup>×" + cnt + "</sup>" : "") + '</span>';
+          }
+          html += '<div class="rr-ro mono">' + ro + '</div></div>';
+        });
+        html += '<p class="note">赤い文字がミスした位置（×2は同じ位置で2回）。薄い文字は、そのラウンドで打ち切れなかった残りよ。</p></div>';
+
+        $("detailBody").innerHTML = html;
+      }
+
+      /* ================= ボタン ================= */
+      $("startBtn").addEventListener("click", function () { beep(880, 0.06, "sine", 0.04); startMatch(); });
+      $("rematchBtn").addEventListener("click", function () { startMatch(); });
+      $("detailBtn").addEventListener("click", function () {
+        var p = $("detailPanel");
+        var open = p.hidden;
+        p.hidden = !open;
+        $("detailBtn").textContent = open ? "詳細を閉じる" : "詳細を開く";
+        $("detailBtn").setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      $("backBtn").addEventListener("click", function () { showScreen("standby"); });
+      $("quitBtn").addEventListener("click", function () {
+        clearInterval(state.kagTimer);
+        stopTypingAnim();
+        setFace("");
+        battleStage.classList.remove("stalled");
+        state.racing = false; state.roundOver = true;
+        showScreen("standby");
+      });
+    </script>
+  </body>
+</html>
